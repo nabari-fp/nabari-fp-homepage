@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="宿題">
+<meta name="theme-color" content="#003652">
+<meta name="robots" content="noindex,nofollow">
+<title>宿題</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#FBFAF8;color:#003652;font-size:17px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:8px 0 14px}
+h2{font-size:19px;margin:0 0 10px}
+.card{background:#fff;border:1px solid #E7E0D4;border-radius:16px;padding:16px;margin-bottom:16px}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+.item:last-child{border-bottom:none}
+.name{font-weight:700;font-size:18px}
+.badge{display:inline-block;background:#2F8F6B;color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;margin-top:6px}
+.done{background:#FF7BAC;color:#fff;font-weight:bold;border:none;border-radius:999px;padding:10px 22px;font-size:17px;margin-left:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.done:active{opacity:.7}
+.done:disabled{opacity:.4}
+#status{color:#8a7f6d;font-size:13px;text-align:center;margin-top:4px}
+.empty{color:#8a7f6d}
+</style>
+</head>
+<body>
+<main>
+<h1>私の宿題</h1>
+<div id="app"><div class="card empty">読み込み中…</div></div>
+<div id="status"></div>
+</main>
+<script>
+var GAS='https://script.google.com/macros/s/AKfycbzhDkcmLYt8mF_43IXt5RUXjirgYM3euUytpugLUKq0fbaZIDFVlPsurCROMAYBlee3ng/exec';
+var CACHE='tasksCacheV2';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function hname(d,m){
+  var id=m.householdId||m['世帯ID']||'';
+  var h=d.households||{};
+  if(Array.isArray(h)){for(var i=0;i<h.length;i++){if(h[i]['世帯ID']===id)return h[i]['世帯名']||id}return id}
+  return h[id]||id;
+}
+function render(d){
+  var memos=(d&&d.memos)||[];
+  var my=memos.filter(function(m){return m['要件']!=='移行記録'&&(m['私の宿題']||m['次にすること'])});
+  var ap=memos.filter(function(m){return m['次回アポ日']&&m['要件']!=='宿題'});
+  my.sort(function(a,b){return String(a['次回アポ日']||'9999')<String(b['次回アポ日']||'9999')?-1:1});
+  ap.sort(function(a,b){return String(a['次回アポ日'])<String(b['次回アポ日'])?-1:1});
+  var html='<div class="card"><h2>私の宿題（'+my.length+'件）</h2>';
+  if(!my.length)html+='<div class="empty">未完了の宿題はありません</div>';
+  my.forEach(function(m){
+    var row=m.row||m._row;
+    html+='<div class="item"><span class="name">'+esc(hname(d,m))+'</span>'
+      +'<button class="done" onclick="doneHw('+row+',this)">できた！</button>'
+      +(m['私の宿題']?'<div>'+esc(m['私の宿題'])+'</div>':'')
+      +(m['次にすること']?'<div>次：'+esc(m['次にすること'])+'</div>':'')
+      +(m['次回アポ日']?'<span class="badge">'+(m['要件']==='宿題'?'期日 ':'次回アポ ')+esc(String(m['次回アポ日']).slice(0,10))+'</span>':'')
+      +'</div>';
+  });
+  html+='</div><div class="card"><h2>次回アポ（'+ap.length+'件）</h2>';
+  if(!ap.length)html+='<div class="empty">予定はありません</div>';
+  ap.forEach(function(m){
+    html+='<div class="item"><span class="badge">'+esc(String(m['次回アポ日']).slice(0,10))+'</span> <span class="name">'+esc(hname(d,m))+'</span> '+esc(m['要件']||'')+'</div>';
+  });
+  html+='</div>';
+  document.getElementById('app').innerHTML=html;
+}
+function jsonp(url,cb){
+  var name='cb'+Date.now()+Math.floor(Math.random()*1e6);
+  var s=document.createElement('script');
+  var timer=setTimeout(function(){cleanup();cb(null)},20000);
+  function cleanup(){clearTimeout(timer);delete window[name];if(s.parentNode)s.parentNode.removeChild(s)}
+  window[name]=function(data){cleanup();cb(data)};
+  s.onerror=function(){cleanup();cb(null)};
+  s.src=url+(url.indexOf('?')>=0?'&':'?')+'callback='+name;
+  document.head.appendChild(s);
+}
+function refresh(){
+  jsonp(GAS+'?api=1',function(d){
+    if(d&&d.memos){
+      try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}
+      render(d);
+      document.getElementById('status').textContent='最新に更新しました';
+    }else{
+      document.getElementById('status').textContent='更新できませんでした（表示は前回の内容です）';
+    }
+  });
+}
+function doneHw(row,btn){
+  btn.disabled=true;btn.textContent='…';
+  jsonp(GAS+'?done='+encodeURIComponent(row),function(d){
+    if(d&&d.memos){
+      try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}
+      render(d);
+    }else{refresh()}
+  });
+}
+try{
+  var cached=localStorage.getItem(CACHE);
+  if(cached)render(JSON.parse(cached));
+}catch(e){}
+refresh();
+</script>
+</body>
+</html>
