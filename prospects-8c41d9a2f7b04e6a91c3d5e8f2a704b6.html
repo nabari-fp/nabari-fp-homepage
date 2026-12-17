@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="見込み客">
+<meta name="theme-color" content="#fff0f4">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌱%3C/text%3E%3C/svg%3E">
+<title>見込み客</title>
+<style>
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:#fff7fa;color:#14264d;margin:0;padding:16px 14px 48px}
+h1{font-size:26px;margin:4px 0 2px}.sub{color:#8a6b78;font-size:13px;margin:0 0 12px}
+.card{background:#fff;border:2px solid #ffd3e0;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(255,92,138,.08)}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 6px}
+button{font-size:16px;border-radius:999px;padding:11px 18px;border:1px solid #ff8fab;background:#fff;color:#14264d;cursor:pointer}
+button.primary{background:#ff5c8a;color:#fff;border-color:#ff5c8a;font-weight:bold}
+button.small{font-size:14px;padding:8px 14px;margin:4px 4px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button.on{background:#ff5c8a;color:#fff;font-weight:bold}
+label{display:block;font-size:14px;font-weight:bold;margin:12px 0 4px}
+input,select,textarea{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #f3b8c9;border-radius:12px;background:#fff;color:#14264d}
+textarea{min-height:76px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{display:inline-block;background:#ffe3ec;color:#c2185b;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:bold;margin-right:6px}
+.badge.gray{background:#eef1f6;color:#445}.badge.hot{background:#ff5c8a;color:#fff}
+.item{border-top:1px solid #ffe3ec;padding:12px 0}.item:first-of-type{border-top:none}
+.due{font-weight:bold}.over{color:#d90429}.todaydue{color:#e65100}.muted{color:#778;font-size:14px}
+.goal{font-size:17px;margin:12px 0 4px}.goal b{font-size:24px;color:#c2185b}
+.bar{height:14px;background:#ffe3ec;border-radius:999px;overflow:hidden}.bar div{height:100%;background:#ff5c8a;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #ffe3ec;padding:8px 4px;text-align:right}th:first-child,td:first-child{text-align:left}
+#msg{font-size:13px;color:#8a6b78;min-height:18px}
+@media(max-width:560px){.row{grid-template-columns:1fr 1fr}body{padding:12px 10px 40px}}
+</style>
+</head>
+<body>
+<h1>🌱 見込み客</h1>
+<p class="sub">保険・証券の見込み客と、次にやること</p>
+<div id="msg">読み込み中…</div>
+<section class="card"><h2>📌 今日やること</h2><div id="todayList">読み込み中…</div></section>
+<div class="tabs" id="tabs">
+<button data-tab="all" class="on">見込み客（全件）</button>
+<button data-tab="insurance">保険</button>
+<button data-tab="securities">証券</button>
+<button data-tab="stats">成果・月次</button>
+</div>
+<button class="primary" id="addBtn" style="width:100%;padding:15px">＋ 見込み客を追加</button>
+<section class="card" id="listCard"><div id="list">読み込み中…</div></section>
+<section class="card" id="statsCard" style="display:none"><div id="stats"></div></section>
+<section class="card" id="formCard" style="display:none">
+<h2 id="formTitle">見込み客を追加</h2>
+<input type="hidden" id="fId">
+<label>名前（必須）</label><input id="fName" autocomplete="off">
+<div class="row"><div><label>分野</label><select id="fField"><option>保険</option><option>証券</option><option>両方</option></select></div>
+<div><label>状態</label><select id="fStatus"><option>見込み</option><option>提案中</option><option>成約</option><option>見送り</option></select></div></div>
+<div class="row"><div><label>温度感</label><select id="fTemp"><option value="">未設定</option><option>A</option><option>B</option><option>C</option></select></div>
+<div><label>期日</label><input type="date" id="fDue"></div></div>
+<label>次にやること</label><input id="fNext" placeholder="例：提案書を送る、電話する">
+<label>提案商品・内容</label><input id="fProduct">
+<div class="row"><div><label>支払区分</label><select id="fPayType"><option value="">未設定</option><option>月払</option><option>年払</option><option>一時払い</option></select></div>
+<div><label>証券口座開設</label><select id="fAccount"><option value="">なし</option><option>する</option><option>した</option></select></div></div>
+<div class="row"><div><label>保険料（月払・円）</label><input id="fP" type="number" inputmode="numeric"></div>
+<div><label>ANP（年換算保険料・円）</label><input id="fAnp" type="number" inputmode="numeric"></div></div>
+<div class="row"><div><label>金額（購入額など・円）</label><input id="fAmount" type="number" inputmode="numeric"></div>
+<div><label>お預かり増加額（円）</label><input id="fDeposit" type="number" inputmode="numeric"></div></div>
+<label>見込み手数料（円）</label><input id="fFee" type="number" inputmode="numeric">
+<p><button type="button" class="small" id="calcFeeBtn">手数料の目安を入れる</button></p>
+<p class="muted" id="feeHint">目安：初年度＝年換算保険料×70%×0.7、次年度から7年間＝年換算保険料×5%×0.7／年、一時払い＝一時払保険料×3.5%×0.7</p>
+<label>世帯ID（任意・顧客管理とつなぐ場合）</label><input id="fHousehold">
+<label>メモ</label><textarea id="fMemo"></textarea>
+<p><button class="primary" id="saveBtn" style="width:100%;padding:15px">保存する</button></p>
+<p><button id="cancelBtn">キャンセル</button> <button id="deleteBtn" style="color:#d90429">削除</button></p>
+</section>
+<script>
+var API='https://script.google.com/macros/s/AKfycbzhDkcmLYt8mF_43IXt5RUXjirgYM3euUytpugLUKq0fbaZIDFVlPsurCROMAYBlee3ng/exec';
+var TOKEN='pr_9f27c4a81bd643e5a0f7c2d918e6b3a54f0c7d2e891a6b5c3d4e7f8012a9b6c5d4e';
+var CACHE='prospects-cache-v1';
+var prospects=[];var tab='all';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
+function todayStr(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+function msg(s){$('msg').textContent=s}
+function api(action,data,cb){
+ var name='cb'+Date.now()+Math.floor(Math.random()*100000);
+ var done=false;
+ window[name]=function(r){done=true;delete window[name];cb(r)};
+ var s=document.createElement('script');
+ s.src=API+'?prospects=1&token='+encodeURIComponent(TOKEN)+'&action='+encodeURIComponent(action)+'&callback='+name+(data?'&data='+encodeURIComponent(JSON.stringify(data)):'');
+ s.onerror=function(){if(!done)cb({ok:false,error:'network'})};
+ document.body.appendChild(s);
+ setTimeout(function(){if(!done)cb({ok:false,error:'timeout'})},25000);
+}
+function setData(list,text){prospects=list||[];try{localStorage.setItem(CACHE,JSON.stringify(prospects))}catch(e){}render();if(text)msg(text)}
+function load(){
+ var cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE)||'null')}catch(e){}
+ if(cached){prospects=cached;render();msg('前回のデータを表示中…最新に更新しています')}
+ api('list',null,function(r){if(r&&r.ok){setData(r.prospects,'更新しました '+new Date().toLocaleTimeString('ja-JP'))}else if(!cached){msg('読み込めませんでした。電波の良い場所で開き直してください')}else{msg('前回のデータを表示しています（更新できませんでした）')}});
+}
+function active(p){return p.status==='見込み'||p.status==='提案中'}
+function render(){renderToday();renderMain()}
+function renderToday(){
+ var t=todayStr();
+ var list=prospects.filter(function(p){return active(p)&&p.due}).sort(function(a,b){return a.due<b.due?-1:1});
+ if(!list.length){$('todayList').innerHTML='<p class="muted">期日が入っている「次にやること」はありません。</p>';return}
+ $('todayList').innerHTML=list.map(function(p){
+  var cls=p.due<t?'over':(p.due===t?'todaydue':'');
+  var mark=p.due<t?'⚠️ 期限切れ ':(p.due===t?'🔥 今日 ':'');
+  return '<div class="item"><span class="due '+cls+'">'+mark+esc(p.due)+'</span> <b>'+esc(p.name)+'</b> <span class="badge">'+esc(p.field)+'</span><br>'+esc(p.next||'（次にやること未入力）')+'</div>';
+ }).join('');
+}
+function renderMain(){
+ var isStats=tab==='stats';
+ $('statsCard').style.display=isStats?'block':'none';
+ $('listCard').style.display=isStats?'none':'block';
+ if(isStats){renderStats();return}
+ var list=prospects.filter(function(p){
+  if(tab==='insurance')return p.field==='保険'||p.field==='両方';
+  if(tab==='securities')return p.field==='証券'||p.field==='両方';
+  return true;
+ }).sort(function(a,b){
+  var aa=active(a)?0:1,bb=active(b)?0:1;if(aa!==bb)return aa-bb;
+  return (a.due||'9999')<(b.due||'9999')?-1:1;
+ });
+ if(!list.length){$('list').innerHTML='<p class="muted">まだ登録がありません。「＋ 見込み客を追加」から登録できます。</p>';return}
+ $('list').innerHTML=list.map(function(p){
+  var info=[];
+  if(p.next)info.push('次：'+esc(p.next)+(p.due?'（'+esc(p.due)+'）':''));
+  if(p.product)info.push('提案：'+esc(p.product));
+  if(p.p)info.push('保険料（月払）'+yen(p.p));
+  if(p.anp)info.push('ANP '+yen(p.anp));
+  if(p.amount)info.push('金額 '+yen(p.amount));
+  if(p.fee)info.push('見込み手数料 '+yen(p.fee));
+  if(p.account)info.push('口座開設：'+esc(p.account));
+  if(p.deposit)info.push('お預かり増加額 '+yen(p.deposit));
+  if(p.closedDate)info.push('成約日 '+esc(p.closedDate));
+  if(p.memo)info.push(esc(p.memo));
+  var h='<div class="item"><b style="font-size:18px">'+esc(p.name)+'</b> ';
+  h+='<span class="badge">'+esc(p.field)+'</span><span class="badge gray">'+esc(p.status)+'</span>';
+  if(p.temp)h+='<span class="badge hot">'+esc(p.temp)+'</span>';
+  h+='<br>'+info.join('<br>');
+  h+='<br><button class="small" onclick="editProspect(\''+p.id+'\')">編集</button>';
+  if(p.status!=='成約')h+='<button class="small primary" onclick="changeStatus(\''+p.id+'\',\'成約\')">🎉 成約</button>';
+  if(p.status!=='見送り')h+='<button class="small" onclick="changeStatus(\''+p.id+'\',\'見送り\')">見送り</button>';
+  h+='<button class="small" onclick="deleteProspect(\''+p.id+'\')">削除</button></div>';
+  return h;
+ }).join('');
+}
+function goalHtml(label,value,target,unit,pipe){
+ var pct=target?Math.min(100,Math.round(value/target*100)):0;
+ var fmt=function(n){return Number(n||0).toLocaleString('ja-JP')};
+ var h='<div class="goal">'+label+'<br><b>'+fmt(value)+unit+'</b> ／ 目標 '+fmt(target)+unit+'（'+pct+'%）</div>';
+ h+='<div class="bar"><div style="width:'+pct+'%"></div></div>';
+ h+='<p class="muted">あと '+fmt(Math.max(0,target-value))+unit;
+ if(pipe)h+='／見込み込みだと合計 '+fmt(value+pipe)+unit+'（あと '+fmt(Math.max(0,target-value-pipe))+unit+'）';
+ return h+'</p>';
+}
+function renderStats(){
+ var month=todayStr().slice(0,7);
+ var closed=prospects.filter(function(p){return p.status==='成約'&&p.closedDate&&p.closedDate.slice(0,7)===month});
+ var pipe=prospects.filter(active);
+ var sum=function(list,f){return list.reduce(function(a,p){return a+Number(f(p)||0)},0)};
+ var isAccount=function(p){return p.account==='する'||p.account==='した'};
+ var fee=sum(closed,function(p){return p.fee});
+ var feeIns=sum(closed.filter(function(p){return p.field!=='証券'}),function(p){return p.fee});
+ var feeSec=sum(closed.filter(function(p){return p.field==='証券'}),function(p){return p.fee});
+ var h='<h2>🏆 今月の目標進捗</h2>';
+ h+=goalHtml('保険料（月払）',sum(closed,function(p){return p.p}),100000,'円',sum(pipe,function(p){return p.p}));
+ h+=goalHtml('証券口座開設',closed.filter(isAccount).length,3,'件',pipe.filter(isAccount).length);
+ h+=goalHtml('お預かり増加額',sum(closed,function(p){return p.deposit}),5000000,'円',sum(pipe,function(p){return p.deposit}));
+ h+='<h3>今月の成約</h3><p>成約 '+closed.length+'件／見込み手数料合計 <b>'+yen(fee)+'</b><br>保険 '+yen(feeIns)+'／証券 '+yen(feeSec)+'</p>';
+ var months={};
+ prospects.filter(function(p){return p.status==='成約'&&p.closedDate}).forEach(function(p){
+  var m=p.closedDate.slice(0,7);
+  if(!months[m])months[m]={count:0,fee:0,ins:0,sec:0,premium:0,accounts:0,deposit:0};
+  var x=months[m];x.count++;x.fee+=Number(p.fee||0);x.premium+=Number(p.p||0);x.deposit+=Number(p.deposit||0);
+  if(p.field==='証券')x.sec+=Number(p.fee||0);else x.ins+=Number(p.fee||0);
+  if(isAccount(p))x.accounts++;
+ });
+ h+='<h3>月別集計</h3>';
+ var keys=Object.keys(months).sort().reverse();
+ if(!keys.length)h+='<p class="muted">成約の記録はまだありません。</p>';
+ else{
+  h+='<div style="overflow-x:auto"><table><tr><th>月</th><th>成約</th><th>手数料合計</th><th>保険</th><th>証券</th><th>保険料（月払）</th><th>口座開設</th><th>お預かり増加</th></tr>';
+  keys.forEach(function(m){var x=months[m];h+='<tr><td>'+m+'</td><td>'+x.count+'件</td><td>'+yen(x.fee)+'</td><td>'+yen(x.ins)+'</td><td>'+yen(x.sec)+'</td><td>'+yen(x.premium)+'</td><td>'+x.accounts+'件</td><td>'+yen(x.deposit)+'</td></tr>'});
+  h+='</table></div>';
+ }
+ $('stats').innerHTML=h;
+}
+function findProspect(id){return prospects.filter(function(p){return p.id===id})[0]}
+function showForm(p){
+ p=p||{};
+ $('formTitle').textContent=p.id?'見込み客を編集':'見込み客を追加';
+ $('fId').value=p.id||'';$('fName').value=p.name||'';$('fField').value=p.field||'保険';
+ $('fStatus').value=p.status||'見込み';$('fTemp').value=p.temp||'';$('fDue').value=p.due||'';
+ $('fNext').value=p.next||'';$('fProduct').value=p.product||'';$('fPayType').value=p.payType||'';
+ $('fAccount').value=p.account||'';$('fP').value=p.p||'';$('fAnp').value=p.anp||'';
+ $('fAmount').value=p.amount||'';$('fDeposit').value=p.deposit||'';$('fFee').value=p.fee||'';
+ $('fHousehold').value=p.householdId||'';$('fMemo').value=p.memo||'';
+ $('deleteBtn').style.display=p.id?'inline-block':'none';
+ $('formCard').style.display='block';
+ $('formCard').scrollIntoView({behavior:'smooth'});
+}
+function editProspect(id){showForm(findProspect(id))}
+function collectForm(){
+ return {id:$('fId').value,name:$('fName').value.trim(),field:$('fField').value,status:$('fStatus').value,temp:$('fTemp').value,due:$('fDue').value,next:$('fNext').value,product:$('fProduct').value,payType:$('fPayType').value,account:$('fAccount').value,p:$('fP').value,anp:$('fAnp').value,amount:$('fAmount').value,deposit:$('fDeposit').value,fee:$('fFee').value,householdId:$('fHousehold').value,memo:$('fMemo').value};
+}
+function saveData(data,after){
+ msg('保存しています…');
+ api('save',data,function(r){
+  if(r&&r.ok){setData(r.prospects,'保存しました');if(after)after()}
+  else msg('保存できませんでした。もう一度お試しください');
+ });
+}
+function changeStatus(id,status){
+ var p=findProspect(id);if(!p)return;
+ var data=Object.assign({},p,{status:status,closedDate:status==='成約'?todayStr():''});
+ saveData(data);
+}
+function deleteProspect(id){
+ var p=findProspect(id);if(!p)return;
+ if(!confirm(p.name+'さんを削除しますか？'))return;
+ msg('削除しています…');
+ api('delete',{id:id},function(r){
+  if(r&&r.ok){setData(r.prospects,'削除しました');$('formCard').style.display='none'}
+  else msg('削除できませんでした');
+ });
+}
+function calcFee(){
+ var p=Number($('fP').value||0),anp=Number($('fAnp').value||0),amount=Number($('fAmount').value||0);
+ if($('fPayType').value==='一時払い'){
+  var base=amount||anp;
+  $('fFee').value=Math.round(base*0.035*0.7);
+  $('feeHint').textContent='目安：一時払保険料 '+yen(base)+' × 3.5% × 0.7 ＝ '+yen($('fFee').value);
+  return;
+ }
+ if(!anp&&p){anp=p*12;$('fAnp').value=anp}
+ var first=Math.round(anp*0.7*0.7);
+ var yearly=Math.round(anp*0.05*0.7);
+ $('fFee').value=first;
+ $('feeHint').textContent='目安：初年度 '+yen(first)+'（年換算保険料×70%×0.7）、次年度から7年間は年 '+yen(yearly)+'（×5%×0.7）';
+}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});renderMain()}});
+$('addBtn').onclick=function(){showForm(null)};
+$('cancelBtn').onclick=function(){$('formCard').style.display='none'};
+$('deleteBtn').onclick=function(){deleteProspect($('fId').value)};
+$('calcFeeBtn').onclick=calcFee;
+$('saveBtn').onclick=function(){
+ var data=collectForm();
+ if(!data.name){alert('名前を入れてください');$('fName').focus();return}
+ var old=data.id?findProspect(data.id):null;
+ data.closedDate=data.status==='成約'?((old&&old.closedDate)||todayStr()):'';
+ saveData(data,function(){$('formCard').style.display='none'});
+};
+load();
+</script>
+</body>
+</html>
