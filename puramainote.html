@@ -8,153 +8,70 @@
 <title>将来プラマイノート</title>
 <style>
 :root{
---bg:#FBFAF8;
---beige:#F5F2ED;
---line:#E7E1D8;
---navy:#003652;
---muted:#5F7482;
---green:#2F8F6B;
---white:#FFFFFF;
---radius:14px;
+--bg:#FBFAF8;--beige:#F5F2ED;--line:#E7E1D8;--navy:#003652;
+--muted:#5F7482;--green:#2F8F6B;--white:#FFFFFF;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
-margin:0;
-background:var(--bg);
-color:var(--navy);
+margin:0;background:var(--bg);color:var(--navy);
 font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
 -webkit-font-smoothing:antialiased;
-padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 button,input{font:inherit}
-button{min-height:40px;cursor:pointer}
-.wrap{max-width:860px;margin:0 auto;padding:14px 12px 6px}
+.wrap{max-width:640px;margin:0 auto;padding:14px 12px 24px}
 
-.example-note{
-display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-font-size:13px;color:var(--muted);margin:2px 2px 12px;line-height:1.5;
-}
-.badge{
-background:var(--beige);color:var(--navy);font-weight:700;font-size:12px;
-padding:3px 10px;border-radius:999px;white-space:nowrap;
-}
+/* 結果 */
+.result{background:var(--navy);color:#fff;border-radius:20px;padding:20px 16px 18px;text-align:center}
+.result .lead{font-size:15px;font-weight:700;margin:0 0 4px}
+.result .big{font-size:clamp(38px,10.5vw,56px);font-weight:800;line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
+.result .big .unit{font-size:.52em;font-weight:700;margin-left:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:700;margin:0 0 3px}
+.stat .v{font-size:clamp(16px,4.5vw,20px);font-weight:800;margin:0;font-variant-numeric:tabular-nums}
+.copy-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.copy-btn{flex:1;border:1px solid var(--line);background:var(--white);color:var(--navy);
+font-weight:700;font-size:14px;border-radius:11px;padding:11px 14px;min-height:44px;cursor:pointer}
+.copy-btn:active{transform:translateY(1px)}
+.copy-msg{font-size:13px;font-weight:700;min-width:0}
 
-/* ===== 結果（主役） ===== */
-.result{
-background:var(--navy);
-color:#FFFFFF;border-radius:20px;padding:20px 18px 18px;
-text-align:center;
-}
-.result>.lead{font-size:15px;font-weight:700;color:#FFFFFF;margin:0 0 4px;line-height:1.5}
-.result>.big{
-font-size:clamp(38px,10.5vw,58px);font-weight:800;line-height:1.15;
-letter-spacing:.01em;margin:0;font-variant-numeric:tabular-nums;word-break:keep-all;
-}
-.result>.big>.unit{font-size:.52em;font-weight:700;margin-left:2px}
-.result>.big.short{color:#FFFFFF}
-.result>.big.surplus{color:#FFFFFF}
-
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:10px 10px;text-align:center}
-.stat>.k{font-size:11.5px;color:var(--muted);font-weight:700;margin:0 0 3px;line-height:1.35}
-.stat>.v{font-size:clamp(15px,4.2vw,19px);font-weight:800;color:var(--navy);margin:0;font-variant-numeric:tabular-nums;line-height:1.25}
-.stat>.v.plus{color:var(--green)}
-.stat>.v.minus{color:var(--navy)}
-
-.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.btn{
-flex:1 1 200px;border-radius:11px;border:1px solid var(--navy);
-background:var(--navy);color:#FFFFFF;font-weight:700;font-size:14px;padding:10px 14px;
-}
-.btn:active{transform:translateY(1px)}
-.btn.ghost{background:var(--white);color:var(--navy);border-color:var(--line)}
-.copy-msg{font-size:13px;color:var(--navy);font-weight:700;align-self:center;min-height:1em}
-
-/* ===== 入力セクション ===== */
-section{margin-top:20px}
-.sec-head{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;flex-wrap:wrap}
-.sec-head h2{font-size:18px;color:var(--navy);margin:0}
-.sec-head>.sec-total{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
-.sec-head>.sec-total.in{color:var(--navy)}
-.sec-head>.sec-total.out{color:var(--navy)}
-.sec-head>.hint{font-size:12.5px;color:var(--muted)}
-
-.item{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px 10px;margin-bottom:8px}
-.item-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
-.item-name{font-weight:800;font-size:14.5px;color:var(--navy);line-height:1.4}
-.item-name>.note{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px;line-height:1.45}
-.item-total{font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right;line-height:1.35}
-.item-total strong{display:block;font-size:14px;color:var(--navy);font-variant-numeric:tabular-nums}
-
-.fields{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:flex-end}
-.field{display:flex;flex-direction:column;gap:3px}
-.field label{font-size:11.5px;color:var(--muted);font-weight:700}
-.input-wrap{display:flex;align-items:center;gap:4px}
-.input-wrap>.unit{font-size:12px;color:var(--muted);white-space:nowrap}
-input[type="text"]{
-width:92px;min-height:40px;padding:6px 9px;font-size:16px;font-weight:700;
-color:var(--navy);background:var(--beige);
-border:1.5px solid var(--line);border-radius:9px;
-font-variant-numeric:tabular-nums;text-align:right;
-}
-input[type="text"].age{width:66px}
-input[type="text"]:focus{outline:2px solid var(--navy);outline-offset:1px;border-color:var(--navy);background:#FFFFFF}
-.tilde{align-self:center;color:var(--muted);font-weight:700;padding-bottom:8px}
-.tax-auto{background:var(--beige);border-radius:10px;padding:9px 12px;margin-bottom:9px;line-height:1.5}
-.tax-auto-label{font-size:11.5px;font-weight:700;color:var(--navy)}
-.tax-auto-value{font-size:18px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
-.tax-auto-note{font-size:12px;color:var(--muted)}
-.calc-box{background:var(--beige);border-radius:10px;padding:8px 12px;margin-top:9px;line-height:1.5}
-.calc-box>.calc-main{font-size:14.5px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
-.calc-box>.calc-sub{font-size:12px;color:var(--muted)}
-.small-btn{border:1px solid var(--line);background:var(--white);color:var(--navy);font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px;min-height:40px}
-.small-btn[hidden]{display:none}
+/* 入力 */
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:6px 16px 12px;margin-top:16px}
+.sec{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.08em;margin:16px 0 2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+padding:10px 0;border-bottom:1px solid var(--beige)}
+.row:last-child{border-bottom:none}
+.row label{font-weight:700;font-size:15px;line-height:1.4;min-width:0}
+.row label .note{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.input-wrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.input-wrap .unit{font-size:12.5px;color:var(--muted);white-space:nowrap}
+input[type="text"]{width:96px;min-height:44px;padding:6px 10px;font-size:17px;font-weight:700;
+color:var(--navy);background:var(--beige);border:1.5px solid var(--line);border-radius:10px;
+font-variant-numeric:tabular-nums;text-align:right}
+input[type="text"].age{width:68px}
+input[type="text"]:focus{outline:2px solid var(--navy);outline-offset:1px;border-color:var(--navy);background:#fff}
+.toggle{display:flex;gap:6px;flex-shrink:0}
+.toggle button{border:1.5px solid var(--line);background:var(--beige);color:var(--navy);
+font-weight:800;font-size:14px;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.toggle button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pension-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+background:var(--beige);border-radius:10px;padding:10px 12px;margin:8px 0 2px}
+.pension-line .k{font-size:13px;font-weight:700}
+.pension-line .k .note{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px}
+.pension-line .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 [hidden]{display:none!important}
-.wife-toggle{display:flex;gap:7px}
-.wife-btn{border:1.5px solid var(--line);background:var(--beige);color:var(--navy);font-weight:800;font-size:14px;border-radius:999px;padding:7px 16px;min-height:42px}
-.wife-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#FFFFFF}
-
-/* 基本設定スライダー */
-.basic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:560px){.basic-grid{grid-template-columns:1fr}}
-.basic-item{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px}
-.basic-item>.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.basic-item label{font-weight:800;font-size:14px;color:var(--navy);line-height:1.4}
-.basic-item label>.note{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px}
-input[type="range"]{width:100%;margin:8px 0 0;accent-color:var(--navy);height:30px}
-.range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.basic-item.people{grid-column:1/-1}
-.people-toggle{display:flex;gap:7px;flex-shrink:0}
-.people-btn{border:1.5px solid var(--line);background:var(--beige);color:var(--navy);font-weight:800;font-size:15px;border-radius:999px;padding:7px 22px;min-height:42px}
-.people-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#FFFFFF}
-
-.footnote{font-size:12px;color:var(--muted);line-height:1.7;margin:20px 4px 0}
-
-/* ===== 下部スティッキー ===== */
-.sticky{
-position:fixed;left:0;right:0;bottom:0;z-index:20;
-background:var(--white);border-top:1px solid var(--line);
-padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-backdrop-filter:blur(6px);
-}
-.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.sticky-inner>.s-main{flex:1;min-width:0;line-height:1.35}
-.s-main>.s-label{font-size:11.5px;color:var(--muted);font-weight:700}
-.s-main>.s-value{font-size:19px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s-main>.s-value.short{color:var(--navy)}
-.s-main>.s-value.surplus{color:var(--green)}
-.sticky button{
-border:1px solid var(--line);background:var(--white);color:var(--navy);
-font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-space:nowrap;
+.footnote{font-size:12px;color:var(--muted);line-height:1.7;margin:14px 4px 0}
+@media (max-width:380px){
+.toggle button{padding:8px 12px;font-size:13px}
+input[type="text"]{width:84px}
 }
 </style>
 </head>
 <body>
 <main class="wrap">
 
-<!-- 結果 -->
-<div class="result" id="resultTop">
+<div class="result">
 <p class="lead" id="resultLead"></p>
 <p class="big" id="resultBig"></p>
 </div>
@@ -164,682 +81,250 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 <div class="stat"><p class="k">支出合計</p><p class="v" id="statExpense">—</p></div>
 </div>
 
-<div class="actions">
-<button type="button" class="btn" id="copyBtn">結果をコピーする</button>
+<div class="copy-row">
+<button type="button" class="copy-btn" id="copyBtn">結果をコピーする</button>
 <span class="copy-msg" id="copyMsg" role="status"></span>
 </div>
 
-<!-- 基本設定 -->
-<section aria-labelledby="secBasic">
-<div class="sec-head"><h2 id="secBasic">基本設定</h2></div>
-<div class="basic-grid">
-<div class="basic-item people">
+<div class="card">
+<p class="sec">基本</p>
 <div class="row">
-<label id="peopleLabel">人数<span class="note">年金・葬儀費用に反映</span></label>
-<span class="people-toggle" role="group" aria-labelledby="peopleLabel">
-<button type="button" class="people-btn" data-people="1" aria-pressed="false">1人</button>
-<button type="button" class="people-btn" data-people="2" aria-pressed="true">2人</button>
+<label id="peopleLabel">人数</label>
+<span class="toggle" role="group" aria-labelledby="peopleLabel">
+<button type="button" data-people="1" aria-pressed="false">1人</button>
+<button type="button" data-people="2" aria-pressed="true">2人</button>
 </span>
 </div>
-</div>
-<div class="basic-item">
-<div class="row">
-<label for="ageNow">今の年齢</label>
-<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="ageNow" value="40" min="18" max="100" step="1" inputmode="numeric"><span class="unit">歳</span></span>
-</div>
-<input type="range" id="ageNowRange" min="25" max="75" step="1" value="40" aria-label="今の年齢スライダー">
-<div class="range-ends"><span>25歳</span><span>75歳</span></div>
-</div>
-<div class="basic-item">
 <div class="row">
 <label for="ageRetire">退職年齢</label>
-<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="ageRetire" value="60" min="40" max="90" step="1" inputmode="numeric"><span class="unit">歳</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="ageRetire" value="60" inputmode="numeric"><span class="unit">歳</span></span>
 </div>
-<input type="range" id="ageRetireRange" min="50" max="80" step="1" value="60" aria-label="退職年齢スライダー">
-<div class="range-ends"><span>50歳</span><span>80歳</span></div>
-</div>
-<div class="basic-item">
 <div class="row">
 <label for="ageLife">何歳まで生きるか</label>
-<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="ageLife" value="95" min="60" max="110" step="1" inputmode="numeric"><span class="unit">歳</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="ageLife" value="95" inputmode="numeric"><span class="unit">歳</span></span>
 </div>
-<input type="range" id="ageLifeRange" min="75" max="105" step="1" value="95" aria-label="何歳まで生きるかスライダー">
-<div class="range-ends"><span>75歳</span><span>105歳</span></div>
-</div>
-<div class="basic-item">
 <div class="row">
 <label for="assetsNow">今持っているお金<span class="note">老後に回せる分</span></label>
-<span class="input-wrap"><input type="text" autocomplete="off" id="assetsNow" value="500" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" id="assetsNow" value="500" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
-<div class="row" style="margin-top:10px">
-<label for="yieldRate">運用しながら取り崩す<span class="note">退職後の年利回り</span></label>
-<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="yieldRate" value="0" min="0" max="10" step="0.5" inputmode="decimal"><span class="unit">%／年</span></span>
-</div>
-</div>
-</div>
-</section>
 
-<!-- 収入 -->
-<section aria-labelledby="secIncome">
-<div class="sec-head"><h2 id="secIncome">収入</h2><span class="sec-total in" id="incomeTotalHead"></span></div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">公的年金（世帯合計）</div>
-<div class="item-total">合計<strong data-total="pension">—</strong></div>
+<p class="sec">収入</p>
+<div class="row">
+<label for="incSalary">今の年収（本人）</label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="incSalary" value="500" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
-<div class="tax-auto">
-<div class="tax-auto-label" id="pensionModeLabel">自動換算</div>
-<div class="tax-auto-value" id="pensionAutoValue">—</div>
-<div class="tax-auto-note" id="pensionAutoNote"></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incSalary">今の年収（本人）</label><span class="input-wrap"><input type="text" autocomplete="off" id="incSalary" value="500" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field" id="wifeToggleWrap">
+<div class="row" id="wifeToggleRow">
 <label id="wifeLabel">妻</label>
-<span class="wife-toggle" role="group" aria-labelledby="wifeLabel">
-<button type="button" class="wife-btn" data-wife="fuyo" aria-pressed="true">扶養内</button>
-<button type="button" class="wife-btn" data-wife="working" aria-pressed="false">働いている</button>
+<span class="toggle" role="group" aria-labelledby="wifeLabel">
+<button type="button" data-wife="fuyo" aria-pressed="true">扶養内</button>
+<button type="button" data-wife="working" aria-pressed="false">働いている</button>
 </span>
 </div>
-<div class="field" id="wifeSalaryField" hidden><label for="incWifeSalary">妻の年収</label><span class="input-wrap"><input type="text" autocomplete="off" id="incWifeSalary" value="300" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="incPensionStart">もらい始める年齢</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incPensionStart" value="65" min="55" max="85" step="1" inputmode="numeric"><span class="unit">歳から</span></span></div>
-<div class="field"><label for="incPensionAmt">手で直す場合の月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incPensionAmt" value="" placeholder="自動" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<button type="button" class="small-btn" id="pensionAutoBtn" hidden>自動に戻す</button>
+<div class="row" id="wifeSalaryRow" hidden>
+<label for="incWifeSalary">妻の年収</label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="incWifeSalary" value="300" inputmode="decimal"><span class="unit">万円</span></span>
+</div>
+<div class="pension-line">
+<span class="k">公的年金<span class="note">年収から自動換算・65歳から</span></span>
+<span class="v" id="pensionValue">—</span>
+</div>
+<div class="row">
+<label for="incRetireAmt">退職金</label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="incRetireAmt" value="1000" inputmode="decimal"><span class="unit">万円</span></span>
+</div>
+<div class="row">
+<label for="incIdecoAmt">iDeCo・その他<span class="note">70歳で受け取る前提</span></label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="incIdecoAmt" value="1000" inputmode="decimal"><span class="unit">万円</span></span>
+</div>
+
+<p class="sec">支出</p>
+<div class="row">
+<label for="expLivingAmt">生活費</label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="expLivingAmt" value="27" inputmode="decimal"><span class="unit">万円／月</span></span>
+</div>
+<div class="row">
+<label for="expOtherAmt">生活費以外<span class="note">医療・介護・孫・リフォーム1,960＋車400＋葬儀・お墓300＋余暇1,200万円</span></label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="3860" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
 </div>
 
-<div class="item">
-<div class="item-top">
-<div class="item-name">退職金</div>
-<div class="item-total">合計<strong data-total="retireLump">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incRetireAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incRetireAmt" value="1000" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="incRetireAge">受け取る年齢</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incRetireAge" value="60" min="40" max="90" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">iDeCo・企業型DC</div>
-<div class="item-total">合計<strong data-total="ideco">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incIdecoAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incIdecoAmt" value="1000" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="incIdecoAge">受け取る年齢</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incIdecoAge" value="70" min="40" max="90" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">年金保険</div>
-<div class="item-total">合計<strong data-total="annuity">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incAnnuityAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incAnnuityAmt" value="0" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<div class="field"><label for="incAnnuityStart">開始</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incAnnuityStart" value="65" min="50" max="95" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-<span class="tilde">〜</span>
-<div class="field"><label for="incAnnuityEnd">終了</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incAnnuityEnd" value="75" min="50" max="110" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">働く収入</div>
-<div class="item-total">合計<strong data-total="work">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incWorkAmt">年額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incWorkAmt" value="60" min="0" step="10" inputmode="decimal"><span class="unit">万円／年</span></span></div>
-<div class="field"><label for="incWorkUntil">何歳まで働くか</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incWorkUntil" value="70" min="50" max="95" step="1" inputmode="numeric"><span class="unit">歳まで</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">その他収入</div>
-<div class="item-total">合計<strong data-total="otherInc">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="incOtherAmt">年額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incOtherAmt" value="0" min="0" step="10" inputmode="decimal"><span class="unit">万円／年</span></span></div>
-<div class="field"><label for="incOtherStart">開始</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incOtherStart" value="65" min="40" max="100" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-<span class="tilde">〜</span>
-<div class="field"><label for="incOtherEnd">終了</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incOtherEnd" value="95" min="40" max="110" step="1" inputmode="numeric" data-sync-end-life><span class="unit">歳</span></span></div>
-</div>
-</div>
-</section>
-
-<!-- 支出 -->
-<section aria-labelledby="secExpense">
-<div class="sec-head"><h2 id="secExpense">支出</h2><span class="sec-total out" id="expenseTotalHead"></span></div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">生活費</div>
-<div class="item-total">合計<strong data-total="living">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expLivingAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expLivingAmt" value="27" min="0" step="1" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<div class="field"><label for="expLivingStart">開始</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expLivingStart" value="60" min="40" max="100" step="1" inputmode="numeric" data-sync-start-retire><span class="unit">歳</span></span></div>
-<span class="tilde">〜</span>
-<div class="field"><label for="expLivingEnd">終了</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expLivingEnd" value="95" min="40" max="110" step="1" inputmode="numeric" data-sync-end-life><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">住居費</div>
-<div class="item-total">合計<strong data-total="housing">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expHousingAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expHousingAmt" value="0" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<div class="field"><label for="expHousingStart">開始</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expHousingStart" value="60" min="40" max="100" step="1" inputmode="numeric" data-sync-start-retire><span class="unit">歳</span></span></div>
-<span class="tilde">〜</span>
-<div class="field"><label for="expHousingEnd">終了</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expHousingEnd" value="95" min="40" max="110" step="1" inputmode="numeric" data-sync-end-life><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">税金・社会保険料</div>
-<div class="item-total">合計<strong data-total="tax">—</strong></div>
-</div>
-<div class="tax-auto">
-<div class="tax-auto-label" id="taxModeLabel">自動計算</div>
-<div class="tax-auto-value" id="taxAutoValue">—</div>
-<div class="tax-auto-note" id="taxAutoNote"></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expTaxAmt">手で直す場合の月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expTaxAmt" value="" placeholder="自動" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<button type="button" class="small-btn" id="taxAutoBtn" hidden>自動に戻す</button>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">医療・介護・孫・リフォーム<span class="note">目安：医療480・介護1,080・孫100・リフォーム300万円</span></div>
-<div class="item-total">合計<strong data-total="combined">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expCombinedAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCombinedAmt" value="1960" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">余暇代</div>
-<div class="item-total">合計<strong data-total="leisure">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expLeisureAmt">年額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expLeisureAmt" value="60" min="0" step="10" inputmode="decimal"><span class="unit">万円／年</span></span></div>
-<div class="field"><label for="expLeisureUntil">何歳まで</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expLeisureUntil" value="80" min="50" max="105" step="1" inputmode="numeric"><span class="unit">歳まで</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">車の買い替え<span class="note">2回乗り換える前提の合計</span></div>
-<div class="item-total">合計<strong data-total="car">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expCarAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCarAmt" value="400" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">葬儀・お墓・終活費用<span class="note">1人分の金額×人数</span></div>
-<div class="item-total">合計<strong data-total="funeral">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expFuneralAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expFuneralAmt" value="150" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="expFuneralAge">何歳ごろ</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expFuneralAge" value="95" min="40" max="115" step="1" inputmode="numeric" data-sync-end-life><span class="unit">歳</span></span></div>
-</div>
-</div>
-</section>
-
-<p class="footnote">
-※ ざっくりの目安です。物価上昇・年金額の改定は入れていません。<br>
-※ 年金・生活費は世帯合計で。葬儀・お墓費用は1人分×人数です。入力は保存されません。
-</p>
+<p class="footnote">※ ざっくりの目安です。税金・社会保険料は収入から自動で引いています。入力は保存されません。</p>
 </main>
-
-<div class="sticky">
-<div class="sticky-inner">
-<div class="s-main">
-<div class="s-label" id="stickyLabel">結果</div>
-<div class="s-value" id="stickyValue">—</div>
-</div>
-<button type="button" id="toTopBtn">結果を見る ↑</button>
-</div>
-</div>
 
 <script>
 (function(){
 "use strict";
-function $(id){ return document.getElementById(id);}
-function num(id){
-var v = parseFloat($(id).value);
-return isFinite(v)? v: 0;
-}
-function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v));}
+function $(id){return document.getElementById(id);}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0;}
+function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
 
-/* 万円の表示：1億2,340万円 形式 */
 function fmtMan(v){
-var sign = v < 0? "−": "";
-var a = Math.round(Math.abs(v));
-if (a >= 10000){
-var oku = Math.floor(a / 10000);
-var rest = a % 10000;
-return sign + oku.toLocaleString("ja-JP") + "億" +
-(rest > 0? rest.toLocaleString("ja-JP") + "万円": "円");
+var sign=v<0?"−":"",a=Math.round(Math.abs(v));
+if(a>=10000){
+var oku=Math.floor(a/10000),rest=a%10000;
+return sign+oku.toLocaleString("ja-JP")+"億"+(rest>0?rest.toLocaleString("ja-JP")+"万円":"円");
 }
-return sign + a.toLocaleString("ja-JP") + "万円";
+return sign+a.toLocaleString("ja-JP")+"万円";
 }
-function fmtSigned(v){
-if (Math.round(v) === 0) return "±0万円";
-return (v > 0? "＋": "") + fmtMan(v);
-}
-function fmtRate(rate){ /* 0.03 → "3"、0.025 → "2.5" */
-return String(Math.round(rate * 10000) / 100);
-}
-function fmtMonthly(v){ /* 万円/月、小さい額は小数1桁 */
-if (v >= 100) return fmtMan(v);
-var r = Math.round(v * 10) / 10;
-return r.toLocaleString("ja-JP") + "万円";
+function fmtMonthly(v){
+if(v>=100)return fmtMan(v);
+return (Math.round(v*10)/10).toLocaleString("ja-JP")+"万円";
 }
 
-var prevRetire = 60, prevLife = 95;
-var peopleCount = 2;
-var wifeWorking = false;
-var lastResult = null;
+var peopleCount=2,wifeWorking=false,lastResult=null;
 
-function readInputs(){
-var now = clamp(Math.round(num("ageNow")), 18, 100);
-var life = clamp(Math.round(num("ageLife")), now + 1, 115);
-var retire = clamp(Math.round(num("ageRetire")), 30, 100);
-var people = clamp(Math.round(peopleCount), 1, 2);
-/* 公的年金の自動換算：基礎年金 月6.8万円×人数 ＋ 厚生年金 年収×0.55%×加入年数÷12 */
-var salary = Math.max(0, num("incSalary"));
-var wifeSalary = Math.max(0, num("incWifeSalary"));
-var joinYears = Math.max(0, retire - 22);
-var pensionBasic = 6.8 * people;
-var pensionKoseiSelf = salary * 0.0055 * joinYears / 12;
-var pensionKoseiWife = (people === 2 && wifeWorking) ? wifeSalary * 0.0055 * joinYears / 12 : 0;
-var pensionAutoAmt = pensionBasic + pensionKoseiSelf + pensionKoseiWife;
-var pensionManualAmt = ($("incPensionAmt").value.trim() === "" ? null : Math.max(0, num("incPensionAmt")));
-return {
-people: people,
-now: now, retire: retire, life: life,
-assets: Math.max(0, num("assetsNow")),
-rate: clamp(num("yieldRate"), 0, 20) / 100,
-salary: salary, wifeSalary: wifeSalary, wifeWorking: wifeWorking,
-joinYears: joinYears, pensionBasic: pensionBasic,
-pensionKoseiSelf: pensionKoseiSelf, pensionKoseiWife: pensionKoseiWife,
-pensionAutoAmt: pensionAutoAmt, pensionManualAmt: pensionManualAmt,
-pensionAmt: pensionManualAmt !== null ? pensionManualAmt : pensionAutoAmt,
-pensionStart: Math.round(num("incPensionStart")),
-retireLumpAmt: num("incRetireAmt"), retireLumpAge: Math.round(num("incRetireAge")),
-idecoAmt: num("incIdecoAmt"), idecoAge: Math.round(num("incIdecoAge")),
-annuityAmt: num("incAnnuityAmt"), annuityStart: Math.round(num("incAnnuityStart")), annuityEnd: Math.round(num("incAnnuityEnd")),
-workAmt: num("incWorkAmt"), workUntil: Math.round(num("incWorkUntil")),
-otherIncAmt: num("incOtherAmt"), otherIncStart: Math.round(num("incOtherStart")), otherIncEnd: Math.round(num("incOtherEnd")),
-livingAmt: num("expLivingAmt"), livingStart: Math.round(num("expLivingStart")), livingEnd: Math.round(num("expLivingEnd")),
-housingAmt: num("expHousingAmt"), housingStart: Math.round(num("expHousingStart")), housingEnd: Math.round(num("expHousingEnd")),
-taxManualAmt: ($("expTaxAmt").value.trim() === "" ? null : Math.max(0, num("expTaxAmt"))),
-combinedAmt: Math.max(0, num("expCombinedAmt")),
-leisureAmt: num("expLeisureAmt"), leisureUntil: Math.round(num("expLeisureUntil")),
-carAmt: Math.max(0, num("expCarAmt")),
-funeralAmt: num("expFuneralAmt"), funeralAge: Math.round(num("expFuneralAge"))
-};
-}
+function calc(){
+var people=peopleCount;
+var retire=clamp(Math.round(num("ageRetire"))||60,40,90);
+var life=clamp(Math.round(num("ageLife"))||95,60,110);
+if(life<=retire)life=retire+1;
+var assets=Math.max(0,num("assetsNow"));
+var salary=Math.max(0,num("incSalary"));
+var wifeSalary=Math.max(0,num("incWifeSalary"));
 
-function calc(d){
-var totals = {
-pension:0, retireLump:0, ideco:0, annuity:0, work:0, otherInc:0,
-living:0, housing:0, tax:0, combined:0, leisure:0,
-car:0, funeral:0
-};
-/* 一括のお金は、入力された年齢（今〜寿命の範囲に寄せる）で出し入れする */
-var lumpIn = {}, lumpOut = {};
-function addLump(map, age, amt){
-var a = clamp(age, d.now, d.life);
-map[a] = (map[a] || 0) + amt;
-}
-addLump(lumpIn, d.retireLumpAge, d.retireLumpAmt); totals.retireLump = d.retireLumpAmt;
-addLump(lumpIn, d.idecoAge, d.idecoAmt); totals.ideco = d.idecoAmt;
-addLump(lumpOut, d.funeralAge, d.funeralAmt * d.people); totals.funeral = d.funeralAmt * d.people;
-/* 医療・介護・孫・リフォーム／車の買い替え：合計額を退職年齢から寿命まで毎年に均等に分ける */
-totals.combined = d.combinedAmt;
-totals.car = d.carAmt;
-var spreadStartAge = Math.max(d.retire, d.now);
-var spreadYears = d.life - spreadStartAge;
-var spreadAnnual = spreadYears > 0 ? (totals.combined + totals.car) / spreadYears : 0;
-if (spreadYears <= 0 && totals.combined + totals.car > 0) addLump(lumpOut, d.life, totals.combined + totals.car);
+/* 公的年金：基礎年金 月6.8万円×人数 ＋ 厚生年金 年収×0.55%×加入年数÷12（65歳から） */
+var joinYears=Math.max(0,retire-22);
+var pensionMonthly=6.8*people
++salary*0.0055*joinYears/12
++(people===2&&wifeWorking?wifeSalary*0.0055*joinYears/12:0);
+var pensionStart=Math.max(65,retire);
+var pensionTotal=pensionMonthly*12*Math.max(0,life-pensionStart);
 
-var taxMonthlyMin = null, taxMonthlyMax = null;
-function annualIn(a){
-var s = 0;
-if (a >= d.pensionStart && a < d.life){ s += d.pensionAmt * 12; totals.pension += d.pensionAmt * 12;}
-if (a >= d.annuityStart && a < d.annuityEnd){ s += d.annuityAmt * 12; totals.annuity += d.annuityAmt * 12;}
-if (a >= d.retire && a < d.workUntil){ s += d.workAmt; totals.work += d.workAmt;}
-if (a >= d.otherIncStart && a < d.otherIncEnd){ s += d.otherIncAmt; totals.otherInc += d.otherIncAmt;}
-return s;
-}
-function annualOut(a, taxableIncome){
-var s = 0;
-if (a >= d.livingStart && a < d.livingEnd){ s += d.livingAmt * 12; totals.living += d.livingAmt * 12;}
-if (a >= d.housingStart && a < d.housingEnd){ s += d.housingAmt * 12; totals.housing += d.housingAmt * 12;}
-var taxYear;
-if (d.taxManualAmt !== null){
-taxYear = (a >= d.retire && a < d.life) ? d.taxManualAmt * 12 : 0;
-} else {
-var inc = Math.max(0, taxableIncome);
-taxYear = Math.min(inc, 180) * 0.10 + Math.max(0, inc - 180) * 0.18;
-if (taxYear > 0){
-var tm = taxYear / 12;
-if (taxMonthlyMin === null || tm < taxMonthlyMin) taxMonthlyMin = tm;
-if (taxMonthlyMax === null || tm > taxMonthlyMax) taxMonthlyMax = tm;
-}
-}
-s += taxYear; totals.tax += taxYear;
-if (a >= d.retire && a < d.leisureUntil){ s += d.leisureAmt; totals.leisure += d.leisureAmt;}
-if (a >= spreadStartAge && a < d.life){ s += spreadAnnual;}
-return s;
-}
+var retireLump=Math.max(0,num("incRetireAmt"));
+var ideco=Math.max(0,num("incIdecoAmt"));
+var idecoAge=clamp(70,retire,life);
 
-/* 年ごとの収支（合計の集計もここで1回だけ） */
-var netByAge = {};
-for (var na = d.now; na < d.life; na++){
-var incYear = annualIn(na);
-netByAge[na] = incYear - annualOut(na, incYear);
-}
+var livingMonthly=Math.max(0,num("expLivingAmt"));
+var livingTotal=livingMonthly*12*(life-retire);
+var otherTotal=Math.max(0,num("expOtherAmt"));
+var otherAnnual=otherTotal/(life-retire);
 
-/* 退職年齢から、残高に年利回りを付けながら毎年の収支で取り崩す。
-   退職前は利回りなし（運用あり／なしで同じ線になる） */
-var targetAge = clamp(d.retire, d.now, d.life);
-function simulate(rate){
-var pts = []; /* {age, balance} */
-var balance = d.assets;
-for (var a = d.now; a <= d.life; a++){
-balance += (lumpIn[a] || 0) - (lumpOut[a] || 0);
-pts.push({ age: a, balance: balance});
-if (a < d.life){
-balance = balance * (a >= targetAge? 1 + rate: 1) + (netByAge[a] || 0);
+var taxTotal=0,balance=assets+retireLump,minBalance=Infinity;
+for(var a=retire;a<=life;a++){
+if(a===idecoAge)balance+=ideco;
+if(balance<minBalance)minBalance=balance;
+if(a<life){
+var pensionYear=a>=65?pensionMonthly*12:0;
+/* 税金・社会保険料：年収180万円まで10%、超えた分18% */
+var taxYear=Math.min(pensionYear,180)*0.10+Math.max(0,pensionYear-180)*0.18;
+taxTotal+=taxYear;
+balance+=pensionYear-livingMonthly*12-otherAnnual-taxYear;
 }
 }
-return pts;
-}
-var points = simulate(d.rate);   /* 運用あり */
-var pointsNo = simulate(0);      /* 運用なし（比較用） */
-
-var incomeTotal = totals.pension + totals.retireLump + totals.ideco +
-totals.annuity + totals.work + totals.otherInc;
-var expenseTotal = totals.living + totals.housing + totals.tax + totals.combined +
-totals.leisure + totals.car + totals.funeral;
-var plamai = incomeTotal - expenseTotal;
-var finalBalance = points[points.length - 1].balance;
-var finalBalanceNo = pointsNo[pointsNo.length - 1].balance;
-
-/* 退職時点で持っていたい額・あと用意する額。
-   退職時点で足したお金は利回りで増えながら取り崩されるので、
-   「寿命まで残高が一度もマイナスにならない最小額」を年齢ごとに逆算する */
-var balanceAtTarget = d.assets;
-points.forEach(function(p){ if (p.age === targetAge) balanceAtTarget = p.balance;});
-function required(pts, rate){
-var shortfall = -Infinity; /* 退職時点で足りない額（マイナスなら余裕分） */
-pts.forEach(function(p){
-var factor = Math.pow(1 + rate, Math.max(0, p.age - targetAge));
-var need = -p.balance / factor;
-if (need > shortfall) shortfall = need;
-});
-return {
-addNeeded: Math.max(0, shortfall),
-neededAtTarget: Math.max(0, balanceAtTarget + shortfall)
-};
-}
-var reqWith = required(points, d.rate);
-var reqNo = required(pointsNo, 0);
-var addNeeded = reqWith.addNeeded;
-var surplus = addNeeded > 0? 0: Math.max(0, finalBalance);
-
-return {
-d: d, totals: totals, points: points, pointsNo: pointsNo,
-incomeTotal: incomeTotal, expenseTotal: expenseTotal, plamai: plamai,
-finalBalance: finalBalance,
-finalBalanceNo: finalBalanceNo,
-targetAge: targetAge,
-balanceAtTarget: balanceAtTarget, addNeeded: addNeeded,
-addNeededNo: reqNo.addNeeded,
-surplus: surplus, neededAtTarget: reqWith.neededAtTarget,
-neededAtTargetNo: reqNo.neededAtTarget,
-taxMonthlyMin: taxMonthlyMin, taxMonthlyMax: taxMonthlyMax
+var incomeTotal=pensionTotal+retireLump+ideco;
+var expenseTotal=livingTotal+otherTotal+taxTotal;
+var addNeeded=Math.max(0,-minBalance);
+return{
+people:people,retire:retire,life:life,assets:assets,
+salary:salary,wifeSalary:wifeSalary,wifeWorking:wifeWorking,
+pensionMonthly:pensionMonthly,retireLump:retireLump,ideco:ideco,
+livingMonthly:livingMonthly,otherTotal:otherTotal,
+incomeTotal:incomeTotal,expenseTotal:expenseTotal,
+addNeeded:addNeeded,surplus:addNeeded>0.5?0:Math.max(0,balance)
 };
 }
 
 function render(){
-var d = readInputs();
-var r = calc(d);
-lastResult = r;
-
-var lead = $("resultLead"), big = $("resultBig");
-var stickyLabel = $("stickyLabel"), stickyValue = $("stickyValue");
-
-function bigAmount(v){
-return fmtMan(v).replace("万円", '<span class="unit">万円</span>').replace("億円", '<span class="unit">億円</span>').replace(/億(\d[\d,]*)万円/, '億$1<span class="unit">万円</span>');
-}
-lead.textContent = d.retire > d.now ? d.retire + "歳までに" : "結果";
-stickyLabel.textContent = lead.textContent;
-if (r.addNeeded > 0.5){
-big.className = "big short";
-big.innerHTML = bigAmount(r.addNeeded) + "不足";
-stickyValue.textContent = fmtMan(r.addNeeded) + "不足";
-stickyValue.className = "s-value short";
-} else {
-big.className = "big surplus";
-big.innerHTML = bigAmount(r.surplus) + "余る";
-stickyValue.textContent = fmtMan(r.surplus) + "余る";
-stickyValue.className = "s-value surplus";
+var r=calc();
+lastResult=r;
+$("resultLead").textContent=r.retire+"歳までに";
+var big=$("resultBig");
+var amt=r.addNeeded>0.5?r.addNeeded:r.surplus;
+var word=r.addNeeded>0.5?"不足":"余る";
+big.innerHTML=fmtMan(amt).replace("万円",'<span class="unit">万円</span>')
+.replace("億円",'<span class="unit">億円</span>')
+.replace(/億(\d[\d,]*)万円/,'億$1<span class="unit">万円</span>')+word;
+$("statIncome").textContent=fmtMan(r.incomeTotal);
+$("statExpense").textContent=fmtMan(r.expenseTotal);
+$("pensionValue").textContent="月"+fmtMonthly(r.pensionMonthly);
+$("wifeToggleRow").hidden=r.people===1;
+$("wifeSalaryRow").hidden=!(r.people===2&&r.wifeWorking);
 }
 
-$("statIncome").textContent = fmtMan(r.incomeTotal);
-$("statExpense").textContent = fmtMan(r.expenseTotal);
-
-$("incomeTotalHead").textContent = "合計 " + fmtMan(r.incomeTotal);
-$("expenseTotalHead").textContent = "合計 " + fmtMan(r.expenseTotal);
-
-document.querySelectorAll("[data-total]").forEach(function(el){
-el.textContent = fmtMan(r.totals[el.getAttribute("data-total")] || 0);
-});
-
-$("wifeToggleWrap").hidden = d.people === 1;
-$("wifeSalaryField").hidden = !(d.people === 2 && d.wifeWorking);
-var penVal = $("pensionAutoValue"), penNote = $("pensionAutoNote"), penLabel = $("pensionModeLabel"), penBtn = $("pensionAutoBtn");
-var penBreakdown = "基礎年金 月" + fmtMonthly(d.pensionBasic) +
-"＋厚生年金（本人）月" + fmtMonthly(d.pensionKoseiSelf) +
-(d.people === 2 && d.wifeWorking ? "＋厚生年金（妻）月" + fmtMonthly(d.pensionKoseiWife) : "") +
-"（加入" + d.joinYears + "年で計算）";
-if (d.pensionManualAmt !== null){
-penLabel.textContent = "手入力中";
-penVal.textContent = "月" + fmtMonthly(d.pensionManualAmt);
-penNote.textContent = "自動換算だと月" + fmtMonthly(d.pensionAutoAmt) + "（" + penBreakdown + "）";
-penBtn.hidden = false;
-} else {
-penLabel.textContent = "自動換算";
-penVal.textContent = "月" + fmtMonthly(d.pensionAutoAmt);
-penNote.textContent = penBreakdown;
-penBtn.hidden = true;
-}
-
-var taxVal = $("taxAutoValue"), taxNote = $("taxAutoNote"), taxLabel = $("taxModeLabel"), taxBtn = $("taxAutoBtn");
-if (d.taxManualAmt !== null){
-taxLabel.textContent = "手入力中";
-taxVal.textContent = "月" + fmtMonthly(d.taxManualAmt);
-taxNote.textContent = "";
-taxBtn.hidden = false;
-} else {
-taxLabel.textContent = "自動計算";
-if (r.taxMonthlyMin === null){
-taxVal.textContent = "月0万円";
-taxNote.textContent = "";
-} else if (Math.abs(r.taxMonthlyMax - r.taxMonthlyMin) < 0.05){
-taxVal.textContent = "月" + fmtMonthly(r.taxMonthlyMin);
-taxNote.textContent = "";
-} else {
-taxVal.textContent = "月" + fmtMonthly(r.taxMonthlyMin) + "〜" + fmtMonthly(r.taxMonthlyMax);
-taxNote.textContent = "年ごとに自動で変わります。";
-}
-taxBtn.hidden = true;
-}
-}
-
-/* 退職年齢・寿命を変えたら、連動する開始/終了年齢も一緒にずらす */
-function syncAges(){
-var retireEmpty = $("ageRetire").value.trim() === "";
-var lifeEmpty = $("ageLife").value.trim() === "";
-var retire = Math.round(num("ageRetire"));
-var life = Math.round(num("ageLife"));
-if (!retireEmpty && retire!== prevRetire){
-document.querySelectorAll("[data-sync-start-retire]").forEach(function(el){
-if (Math.round(parseFloat(el.value)) === prevRetire) el.value = retire;
-});
-prevRetire = retire;
-}
-if (!lifeEmpty && life!== prevLife){
-document.querySelectorAll("[data-sync-end-life]").forEach(function(el){
-if (Math.round(parseFloat(el.value)) === prevLife) el.value = life;
-});
-prevLife = life;
-}
-}
-
-/* スライダーと数字の同期（スライダーを動かしたときだけ即反映） */
-var sliderFor = { ageNow: "ageNowRange", ageRetire: "ageRetireRange", ageLife: "ageLifeRange" };
-Object.keys(sliderFor).forEach(function(id){
-var input = $(id), range = $(sliderFor[id]);
-range.addEventListener("input", function(){ input.value = range.value; syncAges(); render();});
-});
-
-/* 数字入力：打っている間は欄の値を一切書き換えない。
-   タップで全選択して打ち直せる。空欄のままにもできる。
-   計算への反映と範囲チェックは、入力が終わったとき（blur／Enter）だけ。 */
-function fieldLimits(el){
-var unitEl = el.parentNode ? el.parentNode.querySelector(".unit") : null;
-var unit = unitEl ? unitEl.textContent : "";
-if (unit.indexOf("%") >= 0) return { min: 0, max: 20, dec: true };
-if (unit.indexOf("歳") >= 0) return { min: 0, max: 120, dec: false };
-if (unit === "人") return { min: 0, max: 50, dec: false };
-if (unit === "年ごと") return { min: 1, max: 50, dec: false };
-if (unit === "年") return { min: 0, max: 50, dec: false };
-if (unit.indexOf("万円／月") >= 0) return { min: 0, max: 999, dec: true };
-if (unit.indexOf("万円／年") >= 0) return { min: 0, max: 9999, dec: true };
-return { min: 0, max: 99999, dec: true };
-}
-function commitField(el){
-var raw = el.value.trim().replace(/,/g, "").replace(/[０-９．]/g, function(c){
-return c === "．" ? "." : String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
-});
-if (raw === ""){ el.value = ""; return; }
-var v = parseFloat(raw);
-if (!isFinite(v)){ el.value = ""; return; }
-var lim = fieldLimits(el);
-if (!lim.dec) v = Math.round(v);
-v = clamp(v, lim.min, lim.max);
-el.value = String(Math.round(v * 100) / 100);
-}
+/* 入力：打っている間は欄を書き換えず、数字が入っていれば即反映。
+   範囲チェックは入力が終わったとき（blur／Enter）だけ。 */
+var limits={
+ageRetire:{min:40,max:90,dec:false},ageLife:{min:60,max:110,dec:false},
+assetsNow:{min:0,max:99999,dec:true},incSalary:{min:0,max:99999,dec:true},
+incWifeSalary:{min:0,max:99999,dec:true},incRetireAmt:{min:0,max:99999,dec:true},
+incIdecoAmt:{min:0,max:99999,dec:true},expLivingAmt:{min:0,max:999,dec:true},
+expOtherAmt:{min:0,max:99999,dec:true}
+};
 document.querySelectorAll("input[type='text']").forEach(function(el){
-var justFocused = false;
-el.addEventListener("focus", function(){
-justFocused = true;
-setTimeout(function(){ try { el.select(); } catch (e) {} }, 0);
+var justFocused=false;
+el.addEventListener("focus",function(){
+justFocused=true;
+setTimeout(function(){try{el.select();}catch(e){}},0);
 });
-el.addEventListener("mouseup", function(e){
-if (justFocused){ e.preventDefault(); justFocused = false; }
+el.addEventListener("mouseup",function(e){
+if(justFocused){e.preventDefault();justFocused=false;}
 });
-el.addEventListener("keydown", function(e){
-if (e.key === "Enter"){ e.preventDefault(); el.blur(); }
+el.addEventListener("keydown",function(e){
+if(e.key==="Enter"){e.preventDefault();el.blur();}
 });
-/* input イベントでは何もしない（再描画で値を上書きしない） */
-el.addEventListener("blur", function(){
-justFocused = false;
-commitField(el);
-var rangeId = sliderFor[el.id];
-if (rangeId && el.value.trim() !== ""){
-var range = $(rangeId);
-range.value = clamp(parseFloat(el.value), parseFloat(range.min), parseFloat(range.max));
+el.addEventListener("input",function(){
+if(el.value.trim()!==""&&isFinite(parseFloat(el.value)))render();
+});
+el.addEventListener("blur",function(){
+justFocused=false;
+var raw=el.value.trim().replace(/,/g,"").replace(/[０-９．]/g,function(c){
+return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+});
+var v=parseFloat(raw),lim=limits[el.id];
+if(!isFinite(v)){el.value="0";}
+else{
+if(!lim.dec)v=Math.round(v);
+el.value=String(Math.round(clamp(v,lim.min,lim.max)*100)/100);
 }
-syncAges();
 render();
 });
 });
 
-document.querySelectorAll(".people-btn").forEach(function(btn){
-btn.addEventListener("click", function(){
-peopleCount = clamp(Math.round(parseFloat(btn.getAttribute("data-people"))), 1, 2);
-document.querySelectorAll(".people-btn").forEach(function(b){
-b.setAttribute("aria-pressed", String(Math.round(parseFloat(b.getAttribute("data-people"))) === peopleCount));
+document.querySelectorAll("[data-people]").forEach(function(btn){
+btn.addEventListener("click",function(){
+peopleCount=parseInt(btn.getAttribute("data-people"),10);
+document.querySelectorAll("[data-people]").forEach(function(b){
+b.setAttribute("aria-pressed",String(parseInt(b.getAttribute("data-people"),10)===peopleCount));
 });
 render();
 });
 });
-document.querySelectorAll(".wife-btn").forEach(function(btn){
-btn.addEventListener("click", function(){
-wifeWorking = btn.getAttribute("data-wife") === "working";
-document.querySelectorAll(".wife-btn").forEach(function(b){
-b.setAttribute("aria-pressed", String((b.getAttribute("data-wife") === "working") === wifeWorking));
+document.querySelectorAll("[data-wife]").forEach(function(btn){
+btn.addEventListener("click",function(){
+wifeWorking=btn.getAttribute("data-wife")==="working";
+document.querySelectorAll("[data-wife]").forEach(function(b){
+b.setAttribute("aria-pressed",String((b.getAttribute("data-wife")==="working")===wifeWorking));
 });
 render();
 });
-});
-$("pensionAutoBtn").addEventListener("click", function(){
-$("incPensionAmt").value = "";
-render();
-});
-$("taxAutoBtn").addEventListener("click", function(){
-$("expTaxAmt").value = "";
-render();
-});
-$("toTopBtn").addEventListener("click", function(){
-window.scrollTo({ top: 0, behavior: "smooth"});
 });
 
-$("copyBtn").addEventListener("click", function(){
-if (!lastResult) return;
-var r = lastResult, d = r.d;
-var lines = [];
-lines.push("ざっくり試算（" + d.people + "人分／今" + d.now + "歳／退職" + d.retire + "歳／" + d.life + "歳まで生きる想定）");
-var rateText = d.rate > 0
-? "退職後は年" + fmtRate(d.rate) + "%で運用しながら取り崩す想定"
-: "運用なし（0%）の想定";
-if (r.addNeeded > 0.5){
-lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.addNeeded) + "不足（" + rateText + "）");
-} else {
-lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.surplus) + "余る（" + rateText + "）");
-}
-var wifeText = d.people === 1 ? "" :
-(d.wifeWorking ? "／妻の年収" + fmtMan(d.wifeSalary) : "／妻は扶養内");
-lines.push("公的年金：月" + fmtMonthly(d.pensionAmt) + "（" +
-(d.pensionManualAmt !== null ? "手入力／" : "") +
-"本人年収" + fmtMan(d.salary) + wifeText + "／" + d.pensionStart + "歳から）");
-lines.push("収入合計：" + fmtMan(r.incomeTotal) + "／支出合計：" + fmtMan(r.expenseTotal));
-lines.push("医療・介護・孫・リフォーム：" + fmtMan(r.totals.combined) + "／車の買い替え：" + fmtMan(r.totals.car));
-lines.push("※利回り一定の前提の試算です。運用成果を保証するものではありません。");
-var text = lines.join("\n");
-
-function done(){ $("copyMsg").textContent = "コピーしました";}
-if (navigator.clipboard && navigator.clipboard.writeText){
-navigator.clipboard.writeText(text).then(done, function(){ fallback();});
-} else fallback();
+$("copyBtn").addEventListener("click",function(){
+if(!lastResult)return;
+var r=lastResult;
+var wifeText=r.people===1?"":(r.wifeWorking?"／妻の年収"+fmtMan(r.wifeSalary):"／妻は扶養内");
+var lines=[
+"ざっくり試算（"+r.people+"人分／退職"+r.retire+"歳／"+r.life+"歳まで生きる想定）",
+"▶ "+r.retire+"歳までに "+fmtMan(r.addNeeded>0.5?r.addNeeded:r.surplus)+(r.addNeeded>0.5?"不足":"余る"),
+"今持っているお金："+fmtMan(r.assets),
+"公的年金：月"+fmtMonthly(r.pensionMonthly)+"（本人年収"+fmtMan(r.salary)+wifeText+"／65歳から）",
+"退職金："+fmtMan(r.retireLump)+"／iDeCo・その他："+fmtMan(r.ideco),
+"生活費：月"+fmtMonthly(r.livingMonthly)+"／生活費以外："+fmtMan(r.otherTotal),
+"収入合計："+fmtMan(r.incomeTotal)+"／支出合計："+fmtMan(r.expenseTotal)
+];
+var text=lines.join("\n");
+function done(){$("copyMsg").textContent="コピーしました";}
 function fallback(){
-var ta = document.createElement("textarea");
-ta.value = text;
-ta.style.position = "fixed"; ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-try { document.execCommand("copy"); done();}
-catch (e) { $("copyMsg").textContent = "コピーできませんでした";}
+var ta=document.createElement("textarea");
+ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");done();}
+catch(e){$("copyMsg").textContent="コピーできませんでした";}
 document.body.removeChild(ta);
 }
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,fallback);
+}else fallback();
 });
 
 render();
