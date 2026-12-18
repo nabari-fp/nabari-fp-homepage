@@ -55,13 +55,12 @@ letter-spacing:.01em;margin:0;font-variant-numeric:tabular-nums;word-break:keep-
 .result>.big.short{color:#FFFFFF}
 .result>.big.surplus{color:#FFFFFF}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:14px 12px;text-align:center}
 .stat>.k{font-size:12.5px;color:var(--muted);font-weight:700;margin:0 0 5px;line-height:1.4}
 .stat>.v{font-size:clamp(16px,4.4vw,21px);font-weight:800;color:var(--navy);margin:0;font-variant-numeric:tabular-nums;line-height:1.3}
 .stat>.v.plus{color:var(--green)}
 .stat>.v.minus{color:var(--navy)}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stats>.stat:last-child{grid-column:span 2}}
 
 .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .btn{
@@ -159,7 +158,6 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 <div class="stats">
 <div class="stat"><p class="k">収入合計</p><p class="v" id="statIncome">—</p></div>
 <div class="stat"><p class="k">支出合計</p><p class="v" id="statExpense">—</p></div>
-<div class="stat"><p class="k">プラマイ<br>（収入−支出）</p><p class="v" id="statPlamai">—</p></div>
 </div>
 
 <div class="actions">
@@ -211,7 +209,7 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 </div>
 <div class="row" style="margin-top:14px">
 <label for="yieldRate">運用しながら取り崩す<span class="note">退職後の年利回り</span></label>
-<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="yieldRate" value="3" min="0" max="10" step="0.5" inputmode="decimal"><span class="unit">%／年</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" class="age" id="yieldRate" value="0" min="0" max="10" step="0.5" inputmode="decimal"><span class="unit">%／年</span></span>
 </div>
 </div>
 </div>
@@ -675,9 +673,6 @@ stickyValue.className = "s-value surplus";
 
 $("statIncome").textContent = fmtMan(r.incomeTotal);
 $("statExpense").textContent = fmtMan(r.expenseTotal);
-var sp = $("statPlamai");
-sp.textContent = fmtSigned(r.plamai);
-sp.className = "v " + (r.plamai >= 0? "plus": "minus");
 
 $("incomeTotalHead").textContent = "合計 " + fmtMan(r.incomeTotal);
 $("expenseTotalHead").textContent = "合計 " + fmtMan(r.expenseTotal);
@@ -831,8 +826,7 @@ lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.addNeeded) + "不足�
 } else {
 lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.surplus) + "余る（" + rateText + "）");
 }
-lines.push("収入合計：" + fmtMan(r.incomeTotal) + "／支出合計：" + fmtMan(r.expenseTotal) +
-"／プラマイ：" + fmtSigned(r.plamai));
+lines.push("収入合計：" + fmtMan(r.incomeTotal) + "／支出合計：" + fmtMan(r.expenseTotal));
 lines.push("※利回り一定の前提の試算です。運用成果を保証するものではありません。");
 var text = lines.join("\n");
 
