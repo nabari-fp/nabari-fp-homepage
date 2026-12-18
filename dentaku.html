@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>金融電卓</title>
+<style>
+button, select, summary, input { min-height: 2.25rem;}
+body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));}
+</style>
+<style>
+:root{
+--bg:#FCFCFB; --card:#F7F7F5; --card2:#F0F0ED; --ink:#002F47; --sub:#4E6472;
+--accent:#2F8F6B; --accent-deep:#1F6B50; --accent-soft:#E4E4E1; --line:#DEDEDB;
+--navy:#002F47; --grey-line:#8A9BA5; --input-bg:#FFFFFF; --shadow:0 4px 16px rgba(0,47,71,.08);
+--chart-grid:#E9E9E6; --area:rgba(47,143,107,.14);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#071B29; --card:#0C293D; --card2:#12344B; --ink:#ECECE9; --sub:#A3B1BE;
+--accent:#3FA37E; --accent-deep:#6FC4A3; --accent-soft:#1B3648; --line:#234A63;
+--navy:#E9E9E6; --grey-line:#9AA7B5; --input-bg:#092334; --shadow:0 4px 16px rgba(0,0,0,.35);
+--chart-grid:#1B3648; --area:rgba(63,163,126,.18);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+line-height:1.4;}
+main{max-width:640px;margin:0 auto;padding:8px 10px 20px}
+h1{font-size:1.05rem;margin:0 2px 6px;letter-spacing:.02em}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.mode button{font:inherit;font-weight:700;font-size:.95rem;padding:6px 4px;min-height:38px;border-radius:10px;
+border:2px solid var(--navy);background:var(--card);color:var(--ink);cursor:pointer}
+.mode button[aria-selected="true"]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.tabs button{font:inherit;font-size:.78rem;font-weight:700;line-height:1.25;padding:4px 2px;min-height:40px;
+border-radius:9px;border:1px solid var(--line);background:#FFFFFF;color:#002F47;cursor:pointer}
+.tabs button[aria-selected="true"]{background:#002F47;color:#FFFFFF;
+border-color:#002F47}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:10px 12px 12px;box-shadow:var(--shadow)}
+.desc{background:var(--card2);border-radius:8px;padding:6px 10px;font-size:.82rem;margin:0 0 8px;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field{margin-bottom:6px}
+.field-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.field label{font-weight:700;font-size:.92rem}
+.numwrap{display:flex;align-items:center;gap:5px;flex:none}
+.numwrap input{width:104px;font:inherit;font-size:1.2rem;font-weight:700;text-align:right;
+color:var(--ink);background:var(--input-bg);border:1.5px solid var(--line);border-radius:9px;
+padding:3px 9px;min-height:38px;height:38px}
+.numwrap input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.unit{color:var(--sub);font-size:.85rem;min-width:2em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
+background:linear-gradient(to right,var(--navy) var(--fill,50%),var(--accent-soft) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+background:var(--input-bg);border:3px solid var(--navy);margin-top:-10px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--accent-soft)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--navy)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--input-bg);border:3px solid var(--navy)}
+.result{text-align:center;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.result-label{font-size:.9rem;margin:0}
+.result-value{font-size:2.5rem;font-weight:800;color:var(--accent-deep);
+line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
+.result-value .runit{font-size:.45em;font-weight:700;margin-left:.12em}
+.result-sub{color:var(--sub);margin:0;font-size:.88rem;font-variant-numeric:tabular-nums}
+.result-sub:empty{display:none}
+.note{display:none;background:var(--card2);border-radius:8px;padding:6px 10px;margin:6px 0 0;font-size:.85rem;text-align:left}
+.note.show{display:block}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+.bd{background:var(--card2);border-radius:10px;padding:5px 4px;text-align:center}
+.bd .k{font-size:.72rem;color:var(--sub);font-weight:700;line-height:1.3}
+.bd .v{font-size:1.02rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.bd .v small{font-size:.68rem;font-weight:700}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0 0;flex-wrap:wrap}
+.chart-unit{color:var(--sub);font-size:.78rem}
+.legend{display:flex;gap:14px;font-size:.8rem;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.legend .l-op::before{background:var(--accent)}
+.legend .l-pr::before{background:var(--grey-line)}
+.readout{font-variant-numeric:tabular-nums;font-weight:700;font-size:.88rem;margin:2px 0 0;min-height:1.4em}
+.readout .ro-op{color:var(--accent-deep)}
+.readout .ro-pr{color:var(--sub)}
+svg.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+.actions{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:10px}
+.btn{font:inherit;font-weight:700;font-size:.88rem;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:42px}
+.btn-transfer{background:var(--card);color:var(--ink);border:2px solid var(--navy)}
+.btn-copy{background:var(--navy);color:var(--bg);border:2px solid var(--navy)}
+.disclaimer{color:var(--sub);font-size:.75rem;margin:8px 2px 0}
+@media (max-width:420px){
+.numwrap input{width:96px}
+.field label{font-size:.88rem}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>資産運用シミュレーション</h1>
+
+<div class="mode" role="tablist" aria-label="増やす・取り崩し切替">
+<button id="mode-acc" role="tab" aria-selected="true">増やす</button>
+<button id="mode-wd" role="tab" aria-selected="false">取り崩す</button>
+</div>
+
+<div class="tabs" id="tabs" role="tablist" aria-label="計算の種類"></div>
+
+<section class="panel">
+<p class="desc" id="desc"></p>
+<div id="fields"></div>
+
+<div class="result" aria-live="polite">
+<p class="result-label" id="result-label"></p>
+<p class="result-value" id="result-value"></p>
+<p class="result-sub" id="result-sub"></p>
+<p class="note" id="note"></p>
+</div>
+
+<div class="breakdown" id="breakdown"></div>
+
+<div class="chart-head">
+<span class="chart-unit">単位（万円）</span>
+<div class="legend"><span class="l-op">運用した場合</span><span class="l-pr" id="legend-pr">運用なし（元本）</span></div>
+</div>
+<p class="readout" id="readout"></p>
+<svg class="chart" id="chart" viewBox="0 0 640 280" role="img" aria-label="資産推移グラフ"></svg>
+
+<div class="actions">
+<button class="btn btn-transfer" id="transfer"></button>
+<button class="btn btn-copy" id="copy">結果をコピー</button>
+</div>
+</section>
+
+<p class="disclaimer">※税金・手数料は含まず、利回りが一定で推移するものとして試算しています。実際の運用成果を保証するものではありません。</p>
+</main>
+
+<script>
+"use strict";
+/* 金額は万円単位で保持する */
+var FIELDS = {
+initial:{label:"初期投資額", unit:"万円", min:0, max:3000, step:10, dec:0},
+assets:{label:"金融資産額", unit:"万円", min:0, max:10000, step:50, dec:0},
+monthly:{label:"毎月の積み立て額", unit:"万円", min:0, max:20, step:0.5, dec:1},
+monthlyW:{label:"毎月の取り崩し額", unit:"万円", min:0, max:30, step:0.5, dec:1},
+rate:{label:"想定利回り（年率）", unit:"％", min:0, max:15, step:0.1, dec:1},
+years:{label:"投資期間", unit:"年間", min:1, max:70, step:1, dec:0},
+yearsW:{label:"取り崩し期間", unit:"年間", min:1, max:70, step:1, dec:0},
+target:{label:"目標金額", unit:"万円", min:0, max:10000, step:50, dec:0}
+};
+var TABS = {
+acc:[
+{id:"acc-final", tab:"最終金額",
+desc:"最終的にいくらになるかを計算します",
+fields:["initial","monthly","rate","years"],
+state:{initial:500, monthly:3, rate:5, years:15}},
+{id:"acc-rate", tab:"利回り",
+desc:"目標金額に必要な利回りを計算します",
+fields:["initial","monthly","years","target"],
+state:{initial:500, monthly:3, years:15, target:2000}},
+{id:"acc-monthly", tab:"毎月積立額",
+desc:"目標金額に必要な毎月の積立額を計算します",
+fields:["initial","rate","years","target"],
+state:{initial:500, rate:5, years:15, target:2000}},
+{id:"acc-period", tab:"積立期間",
+desc:"目標金額に必要な期間を計算します",
+fields:["initial","monthly","rate","target"],
+state:{initial:500, monthly:3, rate:5, target:2000}}
+],
+wd:[
+{id:"wd-rate", tab:"利回り",
+desc:"取り崩し期間に必要な利回りを計算します",
+fields:["assets","monthlyW","yearsW"],
+state:{assets:2500, monthlyW:10, yearsW:30}},
+{id:"wd-monthly", tab:"毎月取崩額",
+desc:"毎月いくら取り崩せるかを計算します",
+fields:["assets","yearsW","rate"],
+state:{assets:2500, yearsW:30, rate:1.5}},
+{id:"wd-period", tab:"取崩期間",
+desc:"資産が0円になるまでの期間を計算します",
+fields:["assets","monthlyW","rate"],
+state:{assets:2500, monthlyW:10, rate:2}},
+{id:"wd-need", tab:"必要金額",
+desc:"取り崩しに必要な金融資産額を計算します",
+fields:["monthlyW","yearsW","rate"],
+state:{monthlyW:10, yearsW:25, rate:2}}
+]
+};
+var mode = "acc";
+var tabIndex = {acc:0, wd:0};
+var current = null; /* 直近の計算結果 */
+var chartData = null; /* {years:[], op:[], pr:[], totalYears} */
+var markerYear = null;
+
+function $(id){ return document.getElementById(id);}
+function tab(){ return TABS[mode][tabIndex[mode]];}
+function fmt(n, dec){
+if(!isFinite(n)) return "—";
+return n.toLocaleString("ja-JP",{minimumFractionDigits:dec||0, maximumFractionDigits:dec||0});
+}
+function fmtYen(man){ return fmt(Math.round(man*10000)) + "円";}
+function monthlyRate(annualPct){ return Math.pow(1 + annualPct/100, 1/12) - 1;}
+
+/* 積立: 月末積立の将来価値（万円） */
+function fvAcc(initial, monthly, annualPct, months){
+var m = monthlyRate(annualPct);
+if(Math.abs(m) < 1e-12) return initial + monthly*months;
+var g = Math.pow(1+m, months);
+return initial*g + monthly*(g-1)/m;
+}
+/* 取崩し: 月末取崩しの残高（万円） */
+function balWd(assets, monthlyW, annualPct, months){
+var m = monthlyRate(annualPct);
+if(Math.abs(m) < 1e-12) return assets - monthlyW*months;
+var g = Math.pow(1+m, months);
+return assets*g - monthlyW*(g-1)/m;
+}
+/* 必要な利回り（％）を二分法で求める（一括のみ・積立のみでも同じ式で解ける） */
+function solveRatePct(f){
+var lo = -99, hi = 100;
+if(f(hi) < 0){ hi = 1000; if(f(hi) < 0) return null;}
+for(var i=0;i<200;i++){
+var mid = (lo+hi)/2;
+if(f(mid) < 0) lo = mid; else hi = mid;
+}
+return (lo+hi)/2;
+}
+function periodText(months){
+var y = Math.floor(months/12), m = months%12;
+if(y===0) return m + "ヶ月";
+if(m===0) return y + "年";
+return y + "年" + m + "ヶ月";
+}
+
+/* ---- 各タブの計算。戻り値に結果・内訳・グラフ用パラメータを入れる ---- */
+function compute(){
+var t = tab(), s = t.state, r = {note:"", sub:""};
+var months, effRate, effMonthly, start, finalBal, principalEnd;
+
+if(mode==="acc"){
+var years = Math.max(0, Math.min(70, s.years||0));
+months = Math.round(years*12);
+start = Math.max(0, s.initial||0);
+effMonthly = Math.max(0, s.monthly||0);
+effRate = (s.rate==null?0:s.rate);
+
+if(t.id==="acc-rate"){
+r.label = "目標金額達成に必要な利回り（リターン）は";
+if(!(s.target > 0)){
+effRate = 0; r.value = "—"; r.unit = "";
+r.note = "目標金額を入れてね。目標金額を入れると、必要な利回りが出ます。";
+} else if(start >= s.target){
+effRate = 0; r.value = "0.00"; r.unit = "％（年率）";
+r.note = "初期投資額ですでに目標金額に到達しています。";
+} else if(start<=0 && effMonthly<=0){
+effRate = 0; r.value = "—"; r.unit = "";
+r.note = "初期投資額か毎月の積み立て額を入れてね。";
+} else if(months<=0){
+effRate = 0; r.value = "—"; r.unit = "";
+r.note = "投資期間を入れてね。";
+} else if(fvAcc(start, effMonthly, 0, months) >= s.target){
+effRate = 0; r.value = "0.00"; r.unit = "％（年率）";
+r.note = "利回り0％でも、積み立てだけで目標金額に届きます。";
+} else {
+var pct = solveRatePct(function(p){ return fvAcc(start, effMonthly, p, months) - s.target;});
+if(pct===null){ effRate=0; r.value="—"; r.unit=""; r.note="この条件では目標金額に届く利回りが計算できません。";}
+else { effRate = pct; r.value = fmt(pct,2); r.unit = "％（年率）";
+if(effMonthly<=0) r.sub = "（一括のみ・毎月の積み立てなし）";
+else if(start<=0) r.sub = "（積立のみ・初期投資額なし）";}
+}
+finalBal = fvAcc(start, effMonthly, effRate, months);
+}
+else if(t.id==="acc-final"){
+r.label = "このまま積み立てると最終金額は";
+finalBal = fvAcc(start, effMonthly, effRate, months);
+r.value = fmt(Math.round(finalBal)); r.unit = "万円";
+r.sub = "（" + fmtYen(finalBal) + "）";
+if(start<=0 && effMonthly<=0) r.note = "初期投資額か毎月の積み立て額を入れてね。";
+else if(effMonthly<=0) r.sub += "・一括のみ";
+else if(start<=0) r.sub += "・積立のみ";
+}
+else if(t.id==="acc-monthly"){
+r.label = "目標金額達成に必要な毎月の積立額は";
+if(!(s.target > 0)){
+effMonthly = 0; r.value = "—"; r.unit = "";
+r.note = "目標金額を入れてね。目標金額を入れると、必要な毎月の積立額が出ます。";
+finalBal = fvAcc(start, 0, effRate, months);
+} else {
+var m = monthlyRate(effRate);
+var need;
+if(months<=0) need = (s.target>start)? Infinity: 0;
+else if(Math.abs(m)<1e-12) need = (s.target-start)/months;
+else { var g=Math.pow(1+m,months); need = (s.target-start*g)*m/(g-1);}
+if(!isFinite(need)){
+effMonthly = 0; r.value="—"; r.unit="";
+r.note = "投資期間を入れてね。";
+finalBal = start;
+} else if(need <= 0){
+effMonthly = 0; r.value = "0"; r.unit = "万円";
+r.note = start >= s.target
+? "初期投資額ですでに目標金額に到達しています。毎月の積み立ては0円で大丈夫です。"
+: "積み立てなしでも、初期投資額（一括）の運用だけで目標金額に届きます。";
+finalBal = fvAcc(start, 0, effRate, months);
+} else {
+effMonthly = need;
+r.value = fmt(Math.round(need*10)/10, 1); r.unit = "万円";
+r.sub = "（毎月 " + fmtYen(need) + "）";
+finalBal = fvAcc(start, effMonthly, effRate, months);
+}
+}
+}
+else { /* acc-period */
+r.label = "目標金額達成に必要な積立期間は";
+if(!(s.target > 0)){
+months = 120; r.value = "—"; r.unit = "";
+r.note = "目標金額を入れてね。目標金額を入れると、必要な期間が出ます。";
+finalBal = fvAcc(start, effMonthly, effRate, months);
+} else if(start >= s.target){
+months = 0; r.value = "0"; r.unit = "ヶ月";
+r.note = "初期投資額ですでに目標金額に到達しています。";
+finalBal = start;
+} else if(start<=0 && effMonthly<=0){
+months = 120; r.value = "—"; r.unit = "";
+r.note = "初期投資額か毎月の積み立て額を入れてね。";
+finalBal = 0;
+} else if(effMonthly<=0 && effRate<=0){
+months = 120; r.value = "—"; r.unit = "";
+r.note = "一括のみで利回り0％では目標金額に届きません。想定利回りを入れてね。";
+finalBal = start;
+} else {
+var bal = start, mm = monthlyRate(effRate), found = -1;
+for(var i=1;i<=1200;i++){
+bal = bal*(1+mm) + effMonthly;
+if(bal >= s.target){ found = i; break;}
+}
+if(found<0){
+months = 600; r.value = "—"; r.unit = "";
+r.note = effMonthly<=0
+? "この利回りでは100年運用しても目標金額に届きません。利回りを上げてみてください。"
+: "この条件では100年積み立てても目標金額に届きません。積立額か利回りを上げてみてください。";
+finalBal = fvAcc(start, effMonthly, effRate, months);
+} else {
+months = found;
+var y = Math.floor(months/12), mo = months%12;
+r.value = (y>0? y+"<span class='runit'>年</span>": "") + mo;
+r.unit = "ヶ月";
+r.sub = "（" + periodText(months) + "で " + fmt(Math.round(bal)) + "万円に到達）"
++ (effMonthly<=0 ? "・一括のみ" : (start<=0 ? "・積立のみ" : ""));
+finalBal = bal;
+}
+}
+}
+principalEnd = start + effMonthly*months;
+r.breakdown = [
+["投資総額（元本）", fmt(Math.round(principalEnd))],
+["運用益", fmt(Math.round(finalBal-principalEnd))],
+["最終金額", fmt(Math.round(finalBal))]
+];
+r.transferAmount = finalBal;
+r.chart = {kind:"acc", start:start, monthly:effMonthly, rate:effRate, months:Math.max(months,12)};
+r.cond = condLines(t);
+r.resultText = r.label + " " + stripTags(r.value) + r.unit + (r.sub? " "+r.sub: "");
+}
+else {
+var yearsW = Math.max(0, Math.min(70, s.yearsW||0));
+months = Math.round(yearsW*12);
+start = Math.max(0, s.assets||0);
+effMonthly = Math.max(0, s.monthlyW||0);
+effRate = (s.rate==null?0:s.rate);
+
+if(t.id==="wd-rate"){
+r.label = "取り崩し期間の達成に必要な利回り（リターン）は";
+if(months<=0 && effMonthly>0){
+effRate=0; r.value="—"; r.unit="";
+r.note = "取り崩し期間を入れてね。";
+} else if(effMonthly<=0){
+effRate=0; r.value="0.00"; r.unit="％（年率）";
+r.note = "毎月の取り崩し額が0のため、資産は減りません。";
+} else if(start<=0){
+effRate=0; r.value="—"; r.unit="";
+r.note = "金融資産額が0のため、取り崩しはできません。";
+} else if(start >= effMonthly*months){
+effRate=0; r.value="0.00"; r.unit="％（年率）";
+r.note = "利回り0％でも、取り崩し期間をまかなえます。";
+} else {
+var pct2 = solveRatePct(function(p){ return balWd(start, effMonthly, p, months);});
+if(pct2===null){ effRate=0; r.value="—"; r.unit=""; r.note="この条件では必要な利回りが計算できません。";}
+else { effRate = pct2; r.value = fmt(pct2,2); r.unit = "％（年率）";}
+}
+finalBal = Math.max(0, balWd(start, effMonthly, effRate, months));
+}
+else if(t.id==="wd-monthly"){
+r.label = "毎月の取り崩し額は";
+var m2 = monthlyRate(effRate), pay;
+if(months<=0) pay = Infinity;
+else if(Math.abs(m2)<1e-12) pay = start/months;
+else pay = start*m2/(1-Math.pow(1+m2,-months));
+if(!isFinite(pay)){
+effMonthly=0; r.value="—"; r.unit="";
+r.note = "取り崩し期間が0のため計算できません。";
+} else {
+effMonthly = pay;
+r.value = fmt(Math.round(pay*10)/10, 1); r.unit = "万円";
+r.sub = "（毎月 " + fmtYen(pay) + "）";
+if(start<=0) r.note = "金融資産額を入れてね。";
+}
+finalBal = Math.max(0, balWd(start, effMonthly, effRate, months));
+}
+else if(t.id==="wd-period"){
+r.label = "取り崩しを続けられる期間は";
+var m3 = monthlyRate(effRate);
+if(start<=0){
+months=0; r.value="0"; r.unit="ヶ月";
+r.note = "金融資産額が0のため、取り崩しはできません。";
+finalBal = 0;
+} else if(effMonthly<=0 || (m3>0 && effMonthly <= start*m3)){
+months = 600; r.value = "減りません"; r.unit = "";
+r.note = effMonthly<=0
+? "毎月の取り崩し額が0のため、資産は減りません。"
+: "運用益が毎月の取り崩し額を上回るため、この利回りでは資産は減りません。";
+finalBal = balWd(start, effMonthly, effRate, months);
+} else {
+var bal2 = start, found2 = -1;
+for(var j=1;j<=1200;j++){
+bal2 = bal2*(1+m3) - effMonthly;
+if(bal2 <= 0){ found2 = j; break;}
+}
+if(found2<0){
+months = 1200; r.value = "100"; r.unit = "年以上";
+r.note = "100年以上取り崩しを続けられます。";
+finalBal = Math.max(0, balWd(start, effMonthly, effRate, months));
+} else {
+months = found2;
+var y2 = Math.floor(months/12), mo2 = months%12;
+r.value = (y2>0? y2+"<span class='runit'>年</span>": "") + mo2;
+r.unit = "ヶ月";
+finalBal = 0;
+}
+}
+}
+else { /* wd-need */
+r.label = "取り崩しに必要な金融資産額は";
+var m4 = monthlyRate(effRate), needAssets;
+if(months<=0 || effMonthly<=0) needAssets = 0;
+else if(Math.abs(m4)<1e-12) needAssets = effMonthly*months;
+else needAssets = effMonthly*(1-Math.pow(1+m4,-months))/m4;
+start = needAssets;
+r.value = fmt(Math.round(needAssets)); r.unit = "万円";
+r.sub = "（" + fmtYen(needAssets) + "）";
+if(effMonthly<=0) r.note = "毎月の取り崩し額を入れてね。";
+else if(months<=0) r.note = "取り崩し期間を入れてね。";
+finalBal = 0;
+}
+var withdrawn = effMonthly*months;
+var gain = withdrawn + finalBal - start;
+r.breakdown = [
+["元本", fmt(Math.round(start))],
+["取り崩し総額", fmt(Math.round(withdrawn))],
+["運用益", fmt(Math.round(gain))]
+];
+r.transferAmount = start;
+r.chart = {kind:"wd", start:start, monthly:effMonthly, rate:effRate, months:Math.max(months,12)};
+r.cond = condLines(t);
+r.resultText = r.label + " " + stripTags(r.value) + r.unit + (r.sub? " "+r.sub: "");
+}
+return r;
+}
+function stripTags(html){ var d=document.createElement("div"); d.innerHTML=html; return d.textContent;}
+function condLines(t){
+return t.fields.map(function(k){
+var f = FIELDS[k], v = t.state[k];
+var disp = (k==="monthly"||k==="monthlyW"||k==="rate")? fmt(v, (v%1===0?0:1)): fmt(v);
+return f.label + "：" + disp + f.unit;
+});
+}
+
+/* ---- グラフ ---- */
+function buildSeries(c){
+var wholeYears = Math.floor(c.months/12);
+var totalYears = Math.max(1, c.months/12);
+var years=[], op=[], pr=[], labels=[];
+function push(mo, label){
+var o, pr2;
+if(c.kind==="acc"){ o = fvAcc(c.start, c.monthly, c.rate, mo); pr2 = c.start + c.monthly*mo; }
+else { o = Math.max(0, balWd(c.start, c.monthly, c.rate, mo)); pr2 = Math.max(0, c.start - c.monthly*mo); }
+years.push(mo/12); op.push(o); pr.push(pr2); labels.push(label);
+}
+for(var y=0;y<=wholeYears;y++) push(y*12, y+"年後");
+if(c.months % 12 !== 0) push(c.months, periodText(c.months)+"後");
+return {years:years, op:op, pr:pr, labels:labels, totalYears:totalYears};
+}
+function niceMax(v){
+if(v<=0) return 100;
+var steps=[100,200,250,500,1000,2000,2500,5000,10000,20000,50000,100000];
+for(var i=0;i<steps.length;i++){ if(v <= steps[i]*3) return steps[i]*3;}
+return Math.ceil(v/100000)*100000;
+}
+function drawChart(){
+var svg = $("chart"), d = chartData;
+var W=640,H=280,L=86,R=18,T=12,B=40, iw=W-L-R, ih=H-T-B;
+var maxV = niceMax(Math.max.apply(null, d.op.concat(d.pr)));
+function X(y){ return L + iw*(d.totalYears===0?0:y/d.totalYears);}
+function Y(v){ return T + ih*(1 - v/maxV);}
+var s = "";
+for(var i=0;i<=3;i++){
+var v = maxV*i/3, yy = Y(v);
+s += "<line x1='"+L+"' y1='"+yy+"' x2='"+(W-R)+"' y2='"+yy+"' stroke='var(--chart-grid)' stroke-width='1'/>";
+s += "<text x='"+(L-10)+"' y='"+(yy+7)+"' text-anchor='end' font-size='21' fill='var(--sub)'>"+fmt(Math.round(v))+"</text>";
+}
+var tickCount = Math.min(5, Math.max(1, Math.floor(d.totalYears)));
+var seen = {};
+for(var k=0;k<=tickCount;k++){
+var yr = Math.round(d.totalYears*k/tickCount);
+if(seen[yr]) continue; seen[yr]=1;
+s += "<text x='"+X(yr)+"' y='"+(H-14)+"' text-anchor='middle' font-size='21' fill='var(--sub)'>"+yr+"年</text>";
+}
+function path(vals){
+return vals.map(function(v,i){ return (i===0?"M":"L")+X(d.years[i]).toFixed(1)+","+Y(Math.max(0,v)).toFixed(1);}).join(" ");
+}
+s += "<path d='"+path(d.op)+" L"+X(d.totalYears)+","+Y(0)+" L"+X(0)+","+Y(0)+" Z' fill='var(--area)'/>";
+s += "<path d='"+path(d.pr)+"' fill='none' stroke='var(--grey-line)' stroke-width='3' stroke-linejoin='round'/>";
+s += "<path d='"+path(d.op)+"' fill='none' stroke='var(--accent)' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>";
+if(markerYear!==null && d.op[markerYear]!==undefined){
+var mx = X(d.years[markerYear]);
+s += "<line x1='"+mx+"' y1='"+T+"' x2='"+mx+"' y2='"+(T+ih)+"' stroke='var(--accent)' stroke-width='1.5' stroke-dasharray='5 5'/>";
+s += "<circle cx='"+mx+"' cy='"+Y(Math.max(0,d.pr[markerYear]))+"' r='7' fill='var(--card)' stroke='var(--grey-line)' stroke-width='3'/>";
+s += "<circle cx='"+mx+"' cy='"+Y(Math.max(0,d.op[markerYear]))+"' r='8' fill='var(--card)' stroke='var(--accent)' stroke-width='4'/>";
+}
+svg.innerHTML = s;
+updateReadout();
+}
+function updateReadout(){
+var d = chartData, idx = (markerYear===null? d.op.length-1: markerYear);
+$("readout").innerHTML = d.labels[idx] + "　<span class='ro-op'>運用あり " + fmt(Math.round(d.op[idx])) + "万円</span>"
++ "　<span class='ro-pr'>運用なし " + fmt(Math.round(d.pr[idx])) + "万円</span>";
+}
+function chartPointer(ev){
+var svg = $("chart"), rect = svg.getBoundingClientRect();
+var x = (ev.clientX - rect.left) / rect.width * 640;
+var L=86, iw=640-86-18;
+var ratio = Math.max(0, Math.min(1, (x-L)/iw));
+var target = ratio * chartData.totalYears, best = 0;
+for(var i=0;i<chartData.years.length;i++){ if(Math.abs(chartData.years[i]-target) < Math.abs(chartData.years[best]-target)) best = i; }
+markerYear = best;
+drawChart();
+}
+
+/* ---- 画面描画 ---- */
+function renderTabs(){
+var box = $("tabs"); box.innerHTML = "";
+TABS[mode].forEach(function(t,i){
+var b = document.createElement("button");
+b.setAttribute("role","tab");
+b.setAttribute("aria-selected", i===tabIndex[mode]? "true":"false");
+b.innerHTML = t.tab;
+b.addEventListener("click", function(){ tabIndex[mode]=i; markerYear=null; renderAll();});
+box.appendChild(b);
+});
+$("mode-acc").setAttribute("aria-selected", mode==="acc"?"true":"false");
+$("mode-wd").setAttribute("aria-selected", mode==="wd"?"true":"false");
+}
+function sliderFill(input){
+var f = FIELDS[input.dataset.key];
+var pct = (Math.max(f.min, Math.min(f.max, parseFloat(input.value))) - f.min) / (f.max-f.min) * 100;
+input.style.setProperty("--fill", pct + "%");
+}
+function renderFields(){
+var t = tab(), box = $("fields"); box.innerHTML = "";
+$("desc").textContent = t.desc;
+t.fields.forEach(function(k){
+var f = FIELDS[k];
+var wrap = document.createElement("div"); wrap.className = "field";
+wrap.innerHTML =
+"<div class='field-top'><label for='in-"+k+"'>"+f.label+"</label>"
++ "<span class='numwrap'><input id='in-"+k+"' data-key='"+k+"' type='text' inputmode='decimal' autocomplete='off'>"
++ "<span class='unit'>"+f.unit+"</span></span></div>"
++ "<input type='range' id='sl-"+k+"' data-key='"+k+"' min='"+f.min+"' max='"+f.max+"' step='"+f.step+"'"
++ " aria-label='"+f.label+"（スライダー）'>";
+box.appendChild(wrap);
+var num = wrap.querySelector("#in-"+k), sl = wrap.querySelector("#sl-"+k);
+num.value = fmt(t.state[k], (t.state[k]%1===0?0:f.dec));
+sl.value = Math.max(f.min, Math.min(f.max, t.state[k]));
+sliderFill(sl);
+
+sl.addEventListener("input", function(){
+t.state[k] = parseFloat(sl.value);
+num.value = fmt(t.state[k], (t.state[k]%1===0?0:f.dec));
+sliderFill(sl); updateResult();
+});
+num.addEventListener("input", function(){
+var raw = num.value.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+.replace(/．/g,".").replace(/，|,/g,"").replace(/−|－/g,"-");
+var v = parseFloat(raw);
+if(isNaN(v)) return;
+t.state[k] = v;
+sl.value = Math.max(f.min, Math.min(f.max, v));
+sliderFill(sl); updateResult();
+});
+num.addEventListener("blur", function(){
+var v = t.state[k];
+if(k==="rate") v = Math.max(-50, Math.min(1000, v));
+else if(k==="years"||k==="yearsW") v = Math.max(0, Math.min(70, v));
+else v = Math.max(0, v);
+t.state[k] = v;
+num.value = fmt(v, (v%1===0?0:f.dec));
+sl.value = Math.max(f.min, Math.min(f.max, v));
+sliderFill(sl); updateResult();
+});
+num.addEventListener("focus", function(){ num.select();});
+});
+}
+function updateResult(){
+current = compute();
+$("result-label").textContent = current.label;
+$("result-value").innerHTML = current.value + (current.unit? "<span class='runit'>"+current.unit+"</span>": "");
+$("result-sub").textContent = current.sub || "";
+var note = $("note");
+note.textContent = current.note || "";
+note.className = "note" + (current.note? " show":"");
+$("breakdown").innerHTML = current.breakdown.map(function(b){
+return "<div class='bd'><div class='k'>"+b[0]+"</div><div class='v'>"+b[1]+"<small> 万円</small></div></div>";
+}).join("");
+$("legend-pr").textContent = mode==="acc"? "運用なし（元本）": "運用なし";
+chartData = buildSeries(current.chart);
+if(markerYear!==null && markerYear>chartData.op.length-1) markerYear = chartData.op.length-1;
+drawChart();
+$("transfer").textContent = mode==="acc"
+? "取り崩しへ引き継ぐ"
+: "増やすへ引き継ぐ";
+}
+function renderAll(){ renderTabs(); renderFields(); updateResult();}
+
+$("mode-acc").addEventListener("click", function(){ mode="acc"; markerYear=null; renderAll();});
+$("mode-wd").addEventListener("click", function(){ mode="wd"; markerYear=null; renderAll();});
+
+$("transfer").addEventListener("click", function(){
+var amt = Math.round(current.transferAmount);
+if(mode==="acc"){
+TABS.wd.forEach(function(t){ if("assets" in t.state) t.state.assets = amt;});
+mode = "wd";
+} else {
+TABS.acc.forEach(function(t){ t.state.initial = amt;});
+mode = "acc";
+}
+markerYear = null;
+renderAll();
+window.scrollTo({top:0, behavior:"smooth"});
+});
+
+$("copy").addEventListener("click", function(){
+var t = tab();
+var head = "";
+var lines = [head].concat(current.cond);
+lines.push(current.resultText);
+lines.push(current.breakdown.map(function(b){ return b[0]+"："+b[1]+"万円";}).join("／"));
+if(current.note) lines.push(current.note);
+lines.push("※税金・手数料を含まず、利回り一定の試算です。");
+var text = lines.join("\n");
+var btn = $("copy");
+function done(){ btn.textContent = "コピーしました"; setTimeout(function(){ btn.textContent="結果をコピー";}, 1800);}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, function(){ fallback();});
+} else fallback();
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta); done();
+}
+});
+
+var chartEl = $("chart");
+chartEl.addEventListener("pointerdown", chartPointer);
+chartEl.addEventListener("pointermove", function(ev){ if(ev.pointerType==="mouse" || ev.buttons) chartPointer(ev);});
+
+renderAll();
+</script>
+</body>
+</html>
