@@ -155,37 +155,37 @@ acc:[
 {id:"acc-final", tab:"最終金額",
 desc:"最終的にいくらになるかを計算します",
 fields:["initial","monthly","rate","years"],
-state:{initial:500, monthly:3, rate:5, years:15}},
+state:{initial:0, monthly:0, rate:0, years:0}},
 {id:"acc-rate", tab:"利回り",
 desc:"目標金額に必要な利回りを計算します",
 fields:["initial","monthly","years","target"],
-state:{initial:500, monthly:3, years:15, target:2000}},
+state:{initial:0, monthly:0, years:0, target:0}},
 {id:"acc-monthly", tab:"毎月積立額",
 desc:"目標金額に必要な毎月の積立額を計算します",
 fields:["initial","rate","years","target"],
-state:{initial:500, rate:5, years:15, target:2000}},
+state:{initial:0, rate:0, years:0, target:0}},
 {id:"acc-period", tab:"積立期間",
 desc:"目標金額に必要な期間を計算します",
 fields:["initial","monthly","rate","target"],
-state:{initial:500, monthly:3, rate:5, target:2000}}
+state:{initial:0, monthly:0, rate:0, target:0}}
 ],
 wd:[
 {id:"wd-rate", tab:"利回り",
 desc:"取り崩し期間に必要な利回りを計算します",
 fields:["assets","monthlyW","yearsW"],
-state:{assets:2500, monthlyW:10, yearsW:30}},
+state:{assets:0, monthlyW:0, yearsW:0}},
 {id:"wd-monthly", tab:"毎月取崩額",
 desc:"毎月いくら取り崩せるかを計算します",
 fields:["assets","yearsW","rate"],
-state:{assets:2500, yearsW:30, rate:1.5}},
+state:{assets:0, yearsW:0, rate:0}},
 {id:"wd-period", tab:"取崩期間",
 desc:"資産が0円になるまでの期間を計算します",
 fields:["assets","monthlyW","rate"],
-state:{assets:2500, monthlyW:10, rate:2}},
+state:{assets:0, monthlyW:0, rate:0}},
 {id:"wd-need", tab:"必要金額",
 desc:"取り崩しに必要な金融資産額を計算します",
 fields:["monthlyW","yearsW","rate"],
-state:{monthlyW:10, yearsW:25, rate:2}}
+state:{monthlyW:0, yearsW:0, rate:0}}
 ]
 };
 var mode = "acc";
