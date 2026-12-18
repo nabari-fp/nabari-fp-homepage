@@ -153,7 +153,7 @@ input[type="text"]{width:84px}
 <div class="row row-other">
 <div class="row-head">
 <label for="expOtherAmt">生活費以外</label>
-<span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="3860" inputmode="decimal"><span class="unit">万円</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="2860" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
 <div class="breakdown" aria-label="生活費以外の内訳">
 <div><span>医療</span><span id="bdMedical">480万円</span></div>
@@ -162,8 +162,8 @@ input[type="text"]{width:84px}
 <div><span>リフォーム</span><span id="bdReform">300万円</span></div>
 <div><span>車</span><span id="bdCar">400万円</span></div>
 <div><span>葬儀・お墓</span><span id="bdFuneral">300万円</span></div>
-<div><span>余暇</span><span id="bdLeisure">1,200万円</span></div>
-<div class="total"><span>合計</span><span id="bdTotal">3,860万円</span></div>
+<div><span>余暇（65〜75歳）</span><span id="bdLeisure">200万円</span></div>
+<div class="total"><span>合計</span><span id="bdTotal">2,860万円</span></div>
 </div>
 </div>
 </div>
@@ -195,8 +195,8 @@ var peopleCount=2,wifeWorking=false,lastResult=null;
 
 /* 人数で変わる目安：生活費と生活費以外の内訳（切替時に自動セット、その後は手で変更可） */
 var peopleDefaults={
-1:{living:20,medical:240,care:540,grandchild:100,reform:300,car:400,funeral:150,leisure:1200},
-2:{living:27,medical:480,care:1080,grandchild:100,reform:300,car:400,funeral:300,leisure:1200}
+1:{living:20,medical:240,care:540,grandchild:100,reform:300,car:400,funeral:150,leisure:100},
+2:{living:27,medical:480,care:1080,grandchild:100,reform:300,car:400,funeral:300,leisure:200}
 };
 function otherDefaultTotal(d){
 return d.medical+d.care+d.grandchild+d.reform+d.car+d.funeral+d.leisure;
