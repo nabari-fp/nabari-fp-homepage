@@ -52,7 +52,7 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
   body{
     margin:0;
@@ -61,7 +61,7 @@
     background:var(--bg);
     line-height:1.75;
     font-size:16px;
-    overflow-x:clip;
+    overflow-x:hidden;max-width:100%;
     word-break:keep-all;
     -webkit-font-smoothing:antialiased;
   }
@@ -71,7 +71,7 @@
   h1,h2,h3,h4{break-after:avoid;text-wrap:balance}
   p,li,dd,blockquote{text-wrap:pretty}
   .sec-head{break-inside:avoid}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
   .serif{font-family:var(--serif)}
 
   /* Header */
