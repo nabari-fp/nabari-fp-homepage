@@ -110,6 +110,10 @@ input[type="text"]:focus{outline:2px solid var(--navy);outline-offset:1px;border
 .calc-box>.calc-sub{font-size:12px;color:var(--muted)}
 .small-btn{border:1px solid var(--line);background:var(--white);color:var(--navy);font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px;min-height:40px}
 .small-btn[hidden]{display:none}
+[hidden]{display:none!important}
+.wife-toggle{display:flex;gap:7px}
+.wife-btn{border:1.5px solid var(--line);background:var(--beige);color:var(--navy);font-weight:800;font-size:14px;border-radius:999px;padding:7px 16px;min-height:42px}
+.wife-btn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#FFFFFF}
 
 /* 基本設定スライダー */
 .basic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -171,7 +175,7 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 <div class="basic-grid">
 <div class="basic-item people">
 <div class="row">
-<label id="peopleLabel">人数<span class="note">葬儀・お墓費用に反映</span></label>
+<label id="peopleLabel">人数<span class="note">年金・葬儀費用に反映</span></label>
 <span class="people-toggle" role="group" aria-labelledby="peopleLabel">
 <button type="button" class="people-btn" data-people="1" aria-pressed="false">1人</button>
 <button type="button" class="people-btn" data-people="2" aria-pressed="true">2人</button>
@@ -224,9 +228,24 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 <div class="item-name">公的年金（世帯合計）</div>
 <div class="item-total">合計<strong data-total="pension">—</strong></div>
 </div>
+<div class="tax-auto">
+<div class="tax-auto-label" id="pensionModeLabel">自動換算</div>
+<div class="tax-auto-value" id="pensionAutoValue">—</div>
+<div class="tax-auto-note" id="pensionAutoNote"></div>
+</div>
 <div class="fields">
-<div class="field"><label for="incPensionAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incPensionAmt" value="22" min="0" step="1" inputmode="decimal"><span class="unit">万円／月</span></span></div>
+<div class="field"><label for="incSalary">今の年収（本人）</label><span class="input-wrap"><input type="text" autocomplete="off" id="incSalary" value="500" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
+<div class="field" id="wifeToggleWrap">
+<label id="wifeLabel">妻</label>
+<span class="wife-toggle" role="group" aria-labelledby="wifeLabel">
+<button type="button" class="wife-btn" data-wife="fuyo" aria-pressed="true">扶養内</button>
+<button type="button" class="wife-btn" data-wife="working" aria-pressed="false">働いている</button>
+</span>
+</div>
+<div class="field" id="wifeSalaryField" hidden><label for="incWifeSalary">妻の年収</label><span class="input-wrap"><input type="text" autocomplete="off" id="incWifeSalary" value="300" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
 <div class="field"><label for="incPensionStart">もらい始める年齢</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="incPensionStart" value="65" min="55" max="85" step="1" inputmode="numeric"><span class="unit">歳から</span></span></div>
+<div class="field"><label for="incPensionAmt">手で直す場合の月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="incPensionAmt" value="" placeholder="自動" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
+<button type="button" class="small-btn" id="pensionAutoBtn" hidden>自動に戻す</button>
 </div>
 </div>
 
@@ -432,18 +451,34 @@ return r.toLocaleString("ja-JP") + "万円";
 
 var prevRetire = 60, prevLife = 95;
 var peopleCount = 2;
+var wifeWorking = false;
 var lastResult = null;
 
 function readInputs(){
 var now = clamp(Math.round(num("ageNow")), 18, 100);
 var life = clamp(Math.round(num("ageLife")), now + 1, 115);
 var retire = clamp(Math.round(num("ageRetire")), 30, 100);
+var people = clamp(Math.round(peopleCount), 1, 2);
+/* 公的年金の自動換算：基礎年金 月6.8万円×人数 ＋ 厚生年金 年収×0.55%×加入年数÷12 */
+var salary = Math.max(0, num("incSalary"));
+var wifeSalary = Math.max(0, num("incWifeSalary"));
+var joinYears = Math.max(0, retire - 22);
+var pensionBasic = 6.8 * people;
+var pensionKoseiSelf = salary * 0.0055 * joinYears / 12;
+var pensionKoseiWife = (people === 2 && wifeWorking) ? wifeSalary * 0.0055 * joinYears / 12 : 0;
+var pensionAutoAmt = pensionBasic + pensionKoseiSelf + pensionKoseiWife;
+var pensionManualAmt = ($("incPensionAmt").value.trim() === "" ? null : Math.max(0, num("incPensionAmt")));
 return {
-people: clamp(Math.round(peopleCount), 1, 2),
+people: people,
 now: now, retire: retire, life: life,
 assets: Math.max(0, num("assetsNow")),
 rate: clamp(num("yieldRate"), 0, 20) / 100,
-pensionAmt: num("incPensionAmt"), pensionStart: Math.round(num("incPensionStart")),
+salary: salary, wifeSalary: wifeSalary, wifeWorking: wifeWorking,
+joinYears: joinYears, pensionBasic: pensionBasic,
+pensionKoseiSelf: pensionKoseiSelf, pensionKoseiWife: pensionKoseiWife,
+pensionAutoAmt: pensionAutoAmt, pensionManualAmt: pensionManualAmt,
+pensionAmt: pensionManualAmt !== null ? pensionManualAmt : pensionAutoAmt,
+pensionStart: Math.round(num("incPensionStart")),
 retireLumpAmt: num("incRetireAmt"), retireLumpAge: Math.round(num("incRetireAge")),
 idecoAmt: num("incIdecoAmt"), idecoAge: Math.round(num("incIdecoAge")),
 annuityAmt: num("incAnnuityAmt"), annuityStart: Math.round(num("incAnnuityStart")), annuityEnd: Math.round(num("incAnnuityEnd")),
@@ -617,6 +652,25 @@ document.querySelectorAll("[data-total]").forEach(function(el){
 el.textContent = fmtMan(r.totals[el.getAttribute("data-total")] || 0);
 });
 
+$("wifeToggleWrap").hidden = d.people === 1;
+$("wifeSalaryField").hidden = !(d.people === 2 && d.wifeWorking);
+var penVal = $("pensionAutoValue"), penNote = $("pensionAutoNote"), penLabel = $("pensionModeLabel"), penBtn = $("pensionAutoBtn");
+var penBreakdown = "基礎年金 月" + fmtMonthly(d.pensionBasic) +
+"＋厚生年金（本人）月" + fmtMonthly(d.pensionKoseiSelf) +
+(d.people === 2 && d.wifeWorking ? "＋厚生年金（妻）月" + fmtMonthly(d.pensionKoseiWife) : "") +
+"（加入" + d.joinYears + "年で計算）";
+if (d.pensionManualAmt !== null){
+penLabel.textContent = "手入力中";
+penVal.textContent = "月" + fmtMonthly(d.pensionManualAmt);
+penNote.textContent = "自動換算だと月" + fmtMonthly(d.pensionAutoAmt) + "（" + penBreakdown + "）";
+penBtn.hidden = false;
+} else {
+penLabel.textContent = "自動換算";
+penVal.textContent = "月" + fmtMonthly(d.pensionAutoAmt);
+penNote.textContent = penBreakdown;
+penBtn.hidden = true;
+}
+
 var taxVal = $("taxAutoValue"), taxNote = $("taxAutoNote"), taxLabel = $("taxModeLabel"), taxBtn = $("taxAutoBtn");
 if (d.taxManualAmt !== null){
 taxLabel.textContent = "手入力中";
@@ -728,6 +782,19 @@ b.setAttribute("aria-pressed", String(Math.round(parseFloat(b.getAttribute("data
 render();
 });
 });
+document.querySelectorAll(".wife-btn").forEach(function(btn){
+btn.addEventListener("click", function(){
+wifeWorking = btn.getAttribute("data-wife") === "working";
+document.querySelectorAll(".wife-btn").forEach(function(b){
+b.setAttribute("aria-pressed", String((b.getAttribute("data-wife") === "working") === wifeWorking));
+});
+render();
+});
+});
+$("pensionAutoBtn").addEventListener("click", function(){
+$("incPensionAmt").value = "";
+render();
+});
 $("taxAutoBtn").addEventListener("click", function(){
 $("expTaxAmt").value = "";
 render();
@@ -749,6 +816,11 @@ lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.addNeeded) + "不足�
 } else {
 lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.surplus) + "余る（" + rateText + "）");
 }
+var wifeText = d.people === 1 ? "" :
+(d.wifeWorking ? "／妻の年収" + fmtMan(d.wifeSalary) : "／妻は扶養内");
+lines.push("公的年金：月" + fmtMonthly(d.pensionAmt) + "（" +
+(d.pensionManualAmt !== null ? "手入力／" : "") +
+"本人年収" + fmtMan(d.salary) + wifeText + "／" + d.pensionStart + "歳から）");
 lines.push("収入合計：" + fmtMan(r.incomeTotal) + "／支出合計：" + fmtMan(r.expenseTotal));
 lines.push("医療・介護・孫・リフォーム：" + fmtMan(r.totals.combined) + "／車の買い替え：" + fmtMan(r.totals.car));
 lines.push("※利回り一定の前提の試算です。運用成果を保証するものではありません。");
