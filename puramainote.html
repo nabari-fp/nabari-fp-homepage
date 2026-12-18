@@ -153,17 +153,16 @@ input[type="text"]{width:84px}
 <div class="row row-other">
 <div class="row-head">
 <label for="expOtherAmt">生活費以外</label>
-<span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="2680" inputmode="decimal"><span class="unit">万円</span></span>
+<span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="2580" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
 <div class="breakdown" aria-label="生活費以外の内訳">
 <div><span>医療</span><span id="bdMedical">300万円</span></div>
 <div><span>介護</span><span id="bdCare">1,080万円</span></div>
-<div><span>孫</span><span id="bdGrandchild">100万円</span></div>
 <div><span>リフォーム</span><span id="bdReform">300万円</span></div>
 <div><span>車（2回乗り換え）</span><span id="bdCar">400万円</span></div>
 <div><span>葬儀・お墓</span><span id="bdFuneral">300万円</span></div>
-<div><span>余暇（65〜75歳）</span><span id="bdLeisure">200万円</span></div>
-<div class="total"><span>合計</span><span id="bdTotal">2,680万円</span></div>
+<div><span>余暇</span><span id="bdLeisure">200万円</span></div>
+<div class="total"><span>合計</span><span id="bdTotal">2,580万円</span></div>
 </div>
 </div>
 </div>
@@ -195,11 +194,11 @@ var peopleCount=2,wifeWorking=false,lastResult=null;
 
 /* 人数で変わる目安：生活費と生活費以外の内訳（切替時に自動セット、その後は手で変更可） */
 var peopleDefaults={
-1:{living:20,medical:150,care:540,grandchild:100,reform:300,car:400,funeral:150,leisure:100},
-2:{living:27,medical:300,care:1080,grandchild:100,reform:300,car:400,funeral:300,leisure:200}
+1:{living:20,medical:150,care:540,reform:300,car:400,funeral:150,leisure:100},
+2:{living:27,medical:300,care:1080,reform:300,car:400,funeral:300,leisure:200}
 };
 function otherDefaultTotal(d){
-return d.medical+d.care+d.grandchild+d.reform+d.car+d.funeral+d.leisure;
+return d.medical+d.care+d.reform+d.car+d.funeral+d.leisure;
 }
 
 function calc(){
@@ -271,7 +270,6 @@ $("wifeSalaryRow").hidden=!(r.people===2&&r.wifeWorking);
 var d=peopleDefaults[r.people];
 $("bdMedical").textContent=fmtMan(d.medical);
 $("bdCare").textContent=fmtMan(d.care);
-$("bdGrandchild").textContent=fmtMan(d.grandchild);
 $("bdReform").textContent=fmtMan(d.reform);
 $("bdCar").textContent=fmtMan(d.car);
 $("bdFuneral").textContent=fmtMan(d.funeral);
