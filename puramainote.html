@@ -156,14 +156,14 @@ input[type="text"]{width:84px}
 <span class="input-wrap"><input type="text" autocomplete="off" id="expOtherAmt" value="3860" inputmode="decimal"><span class="unit">万円</span></span>
 </div>
 <div class="breakdown" aria-label="生活費以外の内訳">
-<div><span>医療</span><span>480万円</span></div>
-<div><span>介護</span><span>1,080万円</span></div>
-<div><span>孫</span><span>100万円</span></div>
-<div><span>リフォーム</span><span>300万円</span></div>
-<div><span>車</span><span>400万円</span></div>
-<div><span>葬儀・お墓</span><span>300万円</span></div>
-<div><span>余暇</span><span>1,200万円</span></div>
-<div class="total"><span>合計</span><span>3,860万円</span></div>
+<div><span>医療</span><span id="bdMedical">480万円</span></div>
+<div><span>介護</span><span id="bdCare">1,080万円</span></div>
+<div><span>孫</span><span id="bdGrandchild">100万円</span></div>
+<div><span>リフォーム</span><span id="bdReform">300万円</span></div>
+<div><span>車</span><span id="bdCar">400万円</span></div>
+<div><span>葬儀・お墓</span><span id="bdFuneral">300万円</span></div>
+<div><span>余暇</span><span id="bdLeisure">1,200万円</span></div>
+<div class="total"><span>合計</span><span id="bdTotal">3,860万円</span></div>
 </div>
 </div>
 </div>
@@ -192,6 +192,15 @@ return (Math.round(v*10)/10).toLocaleString("ja-JP")+"万円";
 }
 
 var peopleCount=2,wifeWorking=false,lastResult=null;
+
+/* 人数で変わる目安：生活費と生活費以外の内訳（切替時に自動セット、その後は手で変更可） */
+var peopleDefaults={
+1:{living:20,medical:240,care:540,grandchild:100,reform:300,car:400,funeral:150,leisure:1200},
+2:{living:27,medical:480,care:1080,grandchild:100,reform:300,car:400,funeral:300,leisure:1200}
+};
+function otherDefaultTotal(d){
+return d.medical+d.care+d.grandchild+d.reform+d.car+d.funeral+d.leisure;
+}
 
 function calc(){
 var people=peopleCount;
@@ -259,6 +268,15 @@ $("statExpense").textContent=fmtMan(r.expenseTotal);
 $("pensionValue").textContent="月"+fmtMonthly(r.pensionMonthly);
 $("wifeToggleRow").hidden=r.people===1;
 $("wifeSalaryRow").hidden=!(r.people===2&&r.wifeWorking);
+var d=peopleDefaults[r.people];
+$("bdMedical").textContent=fmtMan(d.medical);
+$("bdCare").textContent=fmtMan(d.care);
+$("bdGrandchild").textContent=fmtMan(d.grandchild);
+$("bdReform").textContent=fmtMan(d.reform);
+$("bdCar").textContent=fmtMan(d.car);
+$("bdFuneral").textContent=fmtMan(d.funeral);
+$("bdLeisure").textContent=fmtMan(d.leisure);
+$("bdTotal").textContent=fmtMan(otherDefaultTotal(d));
 }
 
 /* 入力：打っている間は欄を書き換えず、数字が入っていれば即反映。
@@ -302,7 +320,13 @@ render();
 
 document.querySelectorAll("[data-people]").forEach(function(btn){
 btn.addEventListener("click",function(){
-peopleCount=parseInt(btn.getAttribute("data-people"),10);
+var next=parseInt(btn.getAttribute("data-people"),10);
+if(next!==peopleCount){
+peopleCount=next;
+var d=peopleDefaults[peopleCount];
+$("expLivingAmt").value=String(d.living);
+$("expOtherAmt").value=String(otherDefaultTotal(d));
+}
 document.querySelectorAll("[data-people]").forEach(function(b){
 b.setAttribute("aria-pressed",String(parseInt(b.getAttribute("data-people"),10)===peopleCount));
 });
