@@ -150,6 +150,10 @@ input[type="text"]{width:84px}
 <label for="expLivingAmt">生活費</label>
 <span class="input-wrap"><input type="text" autocomplete="off" id="expLivingAmt" value="27" inputmode="decimal"><span class="unit">万円／月</span></span>
 </div>
+<div class="row">
+<label for="expHousingAmt">住居費</label>
+<span class="input-wrap"><input type="text" autocomplete="off" id="expHousingAmt" value="0" inputmode="decimal"><span class="unit">万円／月</span></span>
+</div>
 <div class="row row-other">
 <div class="row-head">
 <label for="expOtherAmt">生活費以外</label>
@@ -224,6 +228,8 @@ var idecoAge=clamp(70,retire,life);
 
 var livingMonthly=Math.max(0,num("expLivingAmt"));
 var livingTotal=livingMonthly*12*(life-retire);
+var housingMonthly=Math.max(0,num("expHousingAmt"));
+var housingTotal=housingMonthly*12*(life-retire);
 var otherTotal=Math.max(0,num("expOtherAmt"));
 var otherAnnual=otherTotal/(life-retire);
 
@@ -236,17 +242,17 @@ var pensionYear=a>=65?pensionMonthly*12:0;
 /* 税金・社会保険料：年収180万円まで10%、超えた分18% */
 var taxYear=Math.min(pensionYear,180)*0.10+Math.max(0,pensionYear-180)*0.18;
 taxTotal+=taxYear;
-balance+=pensionYear-livingMonthly*12-otherAnnual-taxYear;
+balance+=pensionYear-livingMonthly*12-housingMonthly*12-otherAnnual-taxYear;
 }
 }
 var incomeTotal=pensionTotal+retireLump+ideco;
-var expenseTotal=livingTotal+otherTotal+taxTotal;
+var expenseTotal=livingTotal+housingTotal+otherTotal+taxTotal;
 var addNeeded=Math.max(0,-minBalance);
 return{
 people:people,retire:retire,life:life,assets:assets,
 salary:salary,wifeSalary:wifeSalary,wifeWorking:wifeWorking,
 pensionMonthly:pensionMonthly,retireLump:retireLump,ideco:ideco,
-livingMonthly:livingMonthly,otherTotal:otherTotal,
+livingMonthly:livingMonthly,housingMonthly:housingMonthly,otherTotal:otherTotal,
 incomeTotal:incomeTotal,expenseTotal:expenseTotal,
 addNeeded:addNeeded,surplus:addNeeded>0.5?0:Math.max(0,balance)
 };
@@ -284,6 +290,7 @@ ageRetire:{min:40,max:90,dec:false},ageLife:{min:60,max:110,dec:false},
 assetsNow:{min:0,max:99999,dec:true},incSalary:{min:0,max:99999,dec:true},
 incWifeSalary:{min:0,max:99999,dec:true},incRetireAmt:{min:0,max:99999,dec:true},
 incIdecoAmt:{min:0,max:99999,dec:true},expLivingAmt:{min:0,max:999,dec:true},
+expHousingAmt:{min:0,max:999,dec:true},
 expOtherAmt:{min:0,max:99999,dec:true}
 };
 document.querySelectorAll("input[type='text']").forEach(function(el){
@@ -351,7 +358,7 @@ var lines=[
 "今持っているお金："+fmtMan(r.assets),
 "公的年金：月"+fmtMonthly(r.pensionMonthly)+"（本人年収"+fmtMan(r.salary)+wifeText+"／65歳から）",
 "退職金："+fmtMan(r.retireLump)+"／iDeCo・その他："+fmtMan(r.ideco),
-"生活費：月"+fmtMonthly(r.livingMonthly)+"／生活費以外："+fmtMan(r.otherTotal),
+"生活費：月"+fmtMonthly(r.livingMonthly)+"／住居費：月"+fmtMonthly(r.housingMonthly)+"／生活費以外："+fmtMan(r.otherTotal),
 "収入合計："+fmtMan(r.incomeTotal)+"／支出合計："+fmtMan(r.expenseTotal)
 ];
 var text=lines.join("\n");
