@@ -171,7 +171,7 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 <div class="basic-grid">
 <div class="basic-item people">
 <div class="row">
-<label id="peopleLabel">人数<span class="note">医療費・介護費・葬儀費用に反映</span></label>
+<label id="peopleLabel">人数<span class="note">葬儀・お墓費用に反映</span></label>
 <span class="people-toggle" role="group" aria-labelledby="peopleLabel">
 <button type="button" class="people-btn" data-people="1" aria-pressed="false">1人</button>
 <button type="button" class="people-btn" data-people="2" aria-pressed="true">2人</button>
@@ -338,14 +338,11 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 
 <div class="item">
 <div class="item-top">
-<div class="item-name">医療費<span class="note">1人分の月額×人数</span></div>
-<div class="item-total">合計<strong data-total="medical">—</strong></div>
+<div class="item-name">医療・介護・孫・リフォーム<span class="note">目安：医療480・介護1,080・孫100・リフォーム300万円</span></div>
+<div class="item-total">合計<strong data-total="combined">—</strong></div>
 </div>
 <div class="fields">
-<div class="field"><label for="expMedicalAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expMedicalAmt" value="1" min="0" step="0.5" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<div class="field"><label for="expMedicalStart">開始</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expMedicalStart" value="75" min="40" max="100" step="1" inputmode="numeric" data-sync-start-retire><span class="unit">歳</span></span></div>
-<span class="tilde">〜</span>
-<div class="field"><label for="expMedicalEnd">終了</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expMedicalEnd" value="95" min="40" max="110" step="1" inputmode="numeric" data-sync-end-life><span class="unit">歳</span></span></div>
+<div class="field"><label for="expCombinedAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCombinedAmt" value="1960" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
 </div>
 </div>
 
@@ -362,55 +359,11 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 
 <div class="item">
 <div class="item-top">
-<div class="item-name">介護費<span class="note">1人分の金額×人数</span></div>
-<div class="item-total">合計<strong data-total="care">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expCareAmt">月額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCareAmt" value="15" min="0" step="1" inputmode="decimal"><span class="unit">万円／月</span></span></div>
-<div class="field"><label for="expCareYears">何年分</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expCareYears" value="4" min="0" max="30" step="1" inputmode="numeric"><span class="unit">年</span></span></div>
-<div class="field"><label for="expCareStart">何歳から</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expCareStart" value="85" min="50" max="110" step="1" inputmode="numeric"><span class="unit">歳から</span></span></div>
-<div class="field"><label for="expCareLump">施設入居の一時金</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCareLump" value="50" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">リフォーム費</div>
-<div class="item-total">合計<strong data-total="reform">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expReformAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expReformAmt" value="300" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="expReformAge">何歳ごろ</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expReformAge" value="70" min="40" max="110" step="1" inputmode="numeric"><span class="unit">歳</span></span></div>
-</div>
-</div>
-
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">孫費用<span class="note">1人50万円</span></div>
-<div class="item-total">合計<strong data-total="grand">—</strong></div>
-</div>
-<div class="fields">
-<div class="field"><label for="expGrandCount">孫の人数</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expGrandCount" value="2" inputmode="numeric"><span class="unit">人</span></span></div>
-</div>
-<div class="calc-box">
-<div class="calc-main" id="grandFormula">—</div>
-</div>
-</div>
-
-<div class="item">
-<div class="item-top">
-<div class="item-name">車の買い替え</div>
+<div class="item-name">車の買い替え<span class="note">2回乗り換える前提の合計</span></div>
 <div class="item-total">合計<strong data-total="car">—</strong></div>
 </div>
 <div class="fields">
-<div class="field"><label for="expCarAmt">1回あたりの金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCarAmt" value="200" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
-<div class="field"><label for="expCarStart">何歳から</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expCarStart" value="70" min="40" max="110" step="1" inputmode="numeric"><span class="unit">歳から</span></span></div>
-<div class="field"><label for="expCarInterval">何年ごと</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expCarInterval" value="15" min="1" max="30" step="1" inputmode="numeric"><span class="unit">年ごと</span></span></div>
-<div class="field"><label for="expCarUntil">何歳まで</label><span class="input-wrap"><input type="text" autocomplete="off" class="age" id="expCarUntil" value="90" min="40" max="110" step="1" inputmode="numeric"><span class="unit">歳まで</span></span></div>
-</div>
-<div class="calc-box">
-<div class="calc-main" id="carFormula">—</div>
+<div class="field"><label for="expCarAmt">金額</label><span class="input-wrap"><input type="text" autocomplete="off" id="expCarAmt" value="400" min="0" step="10" inputmode="decimal"><span class="unit">万円</span></span></div>
 </div>
 </div>
 
@@ -428,7 +381,7 @@ font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;white-spac
 
 <p class="footnote">
 ※ ざっくりの目安です。物価上昇・年金額の改定は入れていません。<br>
-※ 年金・生活費は世帯合計で。医療費・介護費・葬儀費用は1人分×人数です。入力は保存されません。
+※ 年金・生活費は世帯合計で。葬儀・お墓費用は1人分×人数です。入力は保存されません。
 </p>
 </main>
 
@@ -499,14 +452,9 @@ otherIncAmt: num("incOtherAmt"), otherIncStart: Math.round(num("incOtherStart"))
 livingAmt: num("expLivingAmt"), livingStart: Math.round(num("expLivingStart")), livingEnd: Math.round(num("expLivingEnd")),
 housingAmt: num("expHousingAmt"), housingStart: Math.round(num("expHousingStart")), housingEnd: Math.round(num("expHousingEnd")),
 taxManualAmt: ($("expTaxAmt").value.trim() === "" ? null : Math.max(0, num("expTaxAmt"))),
-medicalAmt: num("expMedicalAmt"), medicalStart: Math.round(num("expMedicalStart")), medicalEnd: Math.round(num("expMedicalEnd")),
+combinedAmt: Math.max(0, num("expCombinedAmt")),
 leisureAmt: num("expLeisureAmt"), leisureUntil: Math.round(num("expLeisureUntil")),
-careAmt: num("expCareAmt"), careYears: Math.max(0, Math.round(num("expCareYears"))),
-careStart: Math.round(num("expCareStart")), careLump: num("expCareLump"),
-reformAmt: num("expReformAmt"), reformAge: Math.round(num("expReformAge")),
-grandCount: Math.max(0, Math.round(num("expGrandCount"))),
-carAmt: Math.max(0, num("expCarAmt")), carStart: Math.round(num("expCarStart")),
-carInterval: Math.max(1, Math.round(num("expCarInterval"))), carUntil: Math.round(num("expCarUntil")),
+carAmt: Math.max(0, num("expCarAmt")),
 funeralAmt: num("expFuneralAmt"), funeralAge: Math.round(num("expFuneralAge"))
 };
 }
@@ -514,8 +462,8 @@ funeralAmt: num("expFuneralAmt"), funeralAge: Math.round(num("expFuneralAge"))
 function calc(d){
 var totals = {
 pension:0, retireLump:0, ideco:0, annuity:0, work:0, otherInc:0,
-living:0, housing:0, tax:0, medical:0, leisure:0, care:0,
-reform:0, grand:0, car:0, funeral:0
+living:0, housing:0, tax:0, combined:0, leisure:0,
+car:0, funeral:0
 };
 /* 一括のお金は、入力された年齢（今〜寿命の範囲に寄せる）で出し入れする */
 var lumpIn = {}, lumpOut = {};
@@ -525,22 +473,14 @@ map[a] = (map[a] || 0) + amt;
 }
 addLump(lumpIn, d.retireLumpAge, d.retireLumpAmt); totals.retireLump = d.retireLumpAmt;
 addLump(lumpIn, d.idecoAge, d.idecoAmt); totals.ideco = d.idecoAmt;
-addLump(lumpOut, d.careStart, d.careLump * d.people);
-addLump(lumpOut, d.reformAge, d.reformAmt); totals.reform = d.reformAmt;
-/* 車の買い替え：開始年齢から間隔ごとに、終了年齢まで */
-var carAges = [];
-for (var ca = d.carStart; ca <= d.carUntil && carAges.length < 60; ca += d.carInterval){
-carAges.push(ca);
-addLump(lumpOut, ca, d.carAmt);
-}
-totals.car = d.carAmt * carAges.length;
 addLump(lumpOut, d.funeralAge, d.funeralAmt * d.people); totals.funeral = d.funeralAmt * d.people;
-/* 孫費用：1人50万円。退職年齢から寿命まで毎年に均等に分ける */
-totals.grand = d.grandCount * 50;
-var grandStartAge = Math.max(d.retire, d.now);
-var grandYears = d.life - grandStartAge;
-var grandAnnual = grandYears > 0 ? totals.grand / grandYears : 0;
-if (grandYears <= 0 && totals.grand > 0) addLump(lumpOut, d.life, totals.grand);
+/* 医療・介護・孫・リフォーム／車の買い替え：合計額を退職年齢から寿命まで毎年に均等に分ける */
+totals.combined = d.combinedAmt;
+totals.car = d.carAmt;
+var spreadStartAge = Math.max(d.retire, d.now);
+var spreadYears = d.life - spreadStartAge;
+var spreadAnnual = spreadYears > 0 ? (totals.combined + totals.car) / spreadYears : 0;
+if (spreadYears <= 0 && totals.combined + totals.car > 0) addLump(lumpOut, d.life, totals.combined + totals.car);
 
 var taxMonthlyMin = null, taxMonthlyMax = null;
 function annualIn(a){
@@ -568,10 +508,8 @@ if (taxMonthlyMax === null || tm > taxMonthlyMax) taxMonthlyMax = tm;
 }
 }
 s += taxYear; totals.tax += taxYear;
-if (a >= d.medicalStart && a < d.medicalEnd){ s += d.medicalAmt * 12 * d.people; totals.medical += d.medicalAmt * 12 * d.people;}
 if (a >= d.retire && a < d.leisureUntil){ s += d.leisureAmt; totals.leisure += d.leisureAmt;}
-if (a >= d.careStart && a < d.careStart + d.careYears){ s += d.careAmt * 12 * d.people; totals.care += d.careAmt * 12 * d.people;}
-if (a >= grandStartAge && a < d.life){ s += grandAnnual;}
+if (a >= spreadStartAge && a < d.life){ s += spreadAnnual;}
 return s;
 }
 
@@ -581,7 +519,6 @@ for (var na = d.now; na < d.life; na++){
 var incYear = annualIn(na);
 netByAge[na] = incYear - annualOut(na, incYear);
 }
-totals.care += d.careLump * d.people;
 
 /* 退職年齢から、残高に年利回りを付けながら毎年の収支で取り崩す。
    退職前は利回りなし（運用あり／なしで同じ線になる） */
@@ -603,9 +540,8 @@ var pointsNo = simulate(0);      /* 運用なし（比較用） */
 
 var incomeTotal = totals.pension + totals.retireLump + totals.ideco +
 totals.annuity + totals.work + totals.otherInc;
-var expenseTotal = totals.living + totals.housing + totals.tax + totals.medical +
-totals.leisure + totals.care + totals.reform + totals.grand +
-totals.car + totals.funeral;
+var expenseTotal = totals.living + totals.housing + totals.tax + totals.combined +
+totals.leisure + totals.car + totals.funeral;
 var plamai = incomeTotal - expenseTotal;
 var finalBalance = points[points.length - 1].balance;
 var finalBalanceNo = pointsNo[pointsNo.length - 1].balance;
@@ -633,7 +569,7 @@ var addNeeded = reqWith.addNeeded;
 var surplus = addNeeded > 0? 0: Math.max(0, finalBalance);
 
 return {
-d: d, totals: totals, points: points, pointsNo: pointsNo, carAges: carAges,
+d: d, totals: totals, points: points, pointsNo: pointsNo,
 incomeTotal: incomeTotal, expenseTotal: expenseTotal, plamai: plamai,
 finalBalance: finalBalance,
 finalBalanceNo: finalBalanceNo,
@@ -680,19 +616,6 @@ $("expenseTotalHead").textContent = "合計 " + fmtMan(r.expenseTotal);
 document.querySelectorAll("[data-total]").forEach(function(el){
 el.textContent = fmtMan(r.totals[el.getAttribute("data-total")] || 0);
 });
-
-/* 車・孫費用の計算式表示 */
-var carF = $("carFormula");
-if (r.carAges.length === 0){
-carF.textContent = "買い替えなし（0回）＝ 0万円";
-} else {
-var agesText = r.carAges.length <= 7
-? r.carAges.join("歳・") + "歳の"
-: d.carStart + "歳から" + d.carInterval + "年ごとに" + r.carAges[r.carAges.length - 1] + "歳まで";
-carF.textContent = agesText + " " + r.carAges.length + "回 × " + fmtMan(d.carAmt) +
-" ＝ " + fmtMan(r.totals.car);
-}
-$("grandFormula").textContent = d.grandCount + "人 × 50万円 ＝ " + fmtMan(r.totals.grand);
 
 var taxVal = $("taxAutoValue"), taxNote = $("taxAutoNote"), taxLabel = $("taxModeLabel"), taxBtn = $("taxAutoBtn");
 if (d.taxManualAmt !== null){
@@ -827,6 +750,7 @@ lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.addNeeded) + "不足�
 lines.push("▶ " + d.retire + "歳までに " + fmtMan(r.surplus) + "余る（" + rateText + "）");
 }
 lines.push("収入合計：" + fmtMan(r.incomeTotal) + "／支出合計：" + fmtMan(r.expenseTotal));
+lines.push("医療・介護・孫・リフォーム：" + fmtMan(r.totals.combined) + "／車の買い替え：" + fmtMan(r.totals.car));
 lines.push("※利回り一定の前提の試算です。運用成果を保証するものではありません。");
 var text = lines.join("\n");
 
