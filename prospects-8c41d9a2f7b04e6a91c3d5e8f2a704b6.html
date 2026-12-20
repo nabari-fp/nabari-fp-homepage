@@ -80,7 +80,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
 function todayStr(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
-function accountDateOf(p){return (p&&p.accountDate)||(p&&(p.lastMoved||p.lastAction||p.updated))||''}function msg(s){$('msg').textContent=s}
+function accountDateOf(p){return (p&&p.accountDate)||''}function msg(s){$('msg').textContent=s}
 function api(action,data,cb){
  var name='cb'+Date.now()+Math.floor(Math.random()*100000);
  var done=false;
@@ -194,7 +194,7 @@ function showForm(p){
  $('fId').value=p.id||'';$('fName').value=p.name||'';$('fField').value=p.field||'保険';
  $('fStatus').value=p.status||'見込み';$('fTemp').value=p.temp||'';$('fDue').value=p.due||'';
  $('fNext').value=p.next||'';$('fProduct').value=p.product||'';$('fPayType').value=p.payType||'';
- $('fAccount').value=p.account||'';$('fAccountDate').value=p.accountDate||(p.account==='した'?(p.lastMoved||p.lastAction||''):'' );$('fP').value=p.p||'';$('fAnp').value=p.anp||'';
+ $('fAccount').value=p.account||'';$('fAccountDate').value=p.accountDate||'';$('fP').value=p.p||'';$('fAnp').value=p.anp||'';
  $('fAmount').value=p.amount||'';$('fDeposit').value=p.deposit||'';$('fFee').value=p.fee||'';
  $('fHousehold').value=p.householdId||'';$('fMemo').value=p.memo||'';
  $('deleteBtn').style.display=p.id?'inline-block':'none';
