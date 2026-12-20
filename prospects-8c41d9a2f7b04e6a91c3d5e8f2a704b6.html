@@ -288,3 +288,37 @@ render();
 })();
 </script>
 </html>
+<script>
+/* 2026-12-20 修正: 保険・証券共通5ステージへ統一 + 保存の二度押し/重複防止 */
+(function(){
+var FIVE=['未アポ','アポ済','提案済','成約','見送り'];
+var LEGACY={'未接触':'未アポ','定期確認の案内済み':'未アポ','見込み':'未アポ','未アポ':'未アポ','アポ確定':'アポ済','アポ済':'アポ済','面談済み':'提案済','提案中':'提案済','査定中':'提案済','必要書類提出':'提案済','初回保険料待ち':'提案済','口座開設済':'提案済','口座開設中':'提案済','NISA口座開設中':'提案済','NISA再開設中':'提案済','MRF入金待ち':'提案済','提案済':'提案済','成約':'成約','見送り':'見送り'};
+function norm(s){return LEGACY[String(s||'').trim()]||'未アポ';}
+window.STAGES={'保険':FIVE.slice(),'証券':FIVE.slice()};
+window.APPT_STAGES=['アポ済','提案済','成約'];
+window.MEET_STAGES=['提案済','成約'];
+window.stageForField=function(p,f){if(!p)return'未アポ';var cur=f==='保険'?p.insStage:p.secStage;if(!cur)cur=p.stage||p.status;return norm(cur);};
+window.ensureStages=function(p){if(!p)return p;p.insStage=stageForField(p,'保険');p.secStage=stageForField(p,'証券');var fs=(typeof fieldsOf==='function')?fieldsOf(p):['保険'];p.stage=fs[0]==='証券'?p.secStage:p.insStage;return p;};
+window.relStages=function(p){ensureStages(p);var fs=(typeof fieldsOf==='function')?fieldsOf(p):['保険'];return fs.map(function(f){return stageForField(p,f);});};
+function statusFromRel5(rel){if(rel.every(function(s){return s==='成約';}))return'成約';if(rel.every(function(s){return s==='見送り';}))return'見送り';if(rel.some(function(s){return s==='提案済'||s==='成約';}))return'提案中';return'見込み';}
+window.overallStatus=function(p){return statusFromRel5(relStages(p));};
+window.statusForStage=function(s){s=norm(s);return s==='成約'?'成約':s==='見送り'?'見送り':s==='提案済'?'提案中':'見込み';};
+function syncDates5(p){var rel=relStages(p);p.status=statusFromRel5(rel);p.stage=rel[0];p.lastMoved=todayStr();if(rel.some(function(s){return APPT_STAGES.indexOf(s)>=0;})&&!p.apptDate)p.apptDate=todayStr();if(rel.some(function(s){return MEET_STAGES.indexOf(s)>=0;})&&!p.meetingDate)p.meetingDate=todayStr();if(p.status==='成約'&&!p.closedDate)p.closedDate=todayStr();if(p.status!=='成約')p.closedDate='';}
+window.setStageField=function(id,f,s){var p=findProspect(id);if(!p||FIVE.indexOf(s)<0)return;ensureStages(p);if(f==='保険')p.insStage=s;else p.secStage=s;p.stage=relStages(p)[0];syncDates5(p);render();saveData(p);};
+window.setStage=function(id,s){var p=findProspect(id);if(!p||FIVE.indexOf(s)<0)return;ensureStages(p);fieldsOf(p).forEach(function(f){if(f==='保険')p.insStage=s;else p.secStage=s;});p.stage=s;syncDates5(p);render();saveData(p);};
+window.changeStatus=function(id,status){var p=findProspect(id);if(!p)return;ensureStages(p);var s=status==='成約'?'成約':status==='見送り'?'見送り':status==='提案中'?'提案済':null;if(s){fieldsOf(p).forEach(function(f){if(f==='保険')p.insStage=s;else p.secStage=s;});p.stage=s;}syncDates5(p);render();saveData(p);};
+function rebuildSelect(id,opts){var el=document.getElementById(id);if(el)el.innerHTML=opts.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');}
+rebuildSelect('fStageIns',FIVE);rebuildSelect('fStageSec',FIVE);rebuildSelect('fStage',FIVE);
+var sf=document.getElementById('stageFilter');if(sf){rebuildSelect('stageFilter',['すべて'].concat(FIVE));sf.value='すべて';window.stageFilter='すべて';}
+var prevShow=window.showForm;
+window.showForm=function(p){prevShow(p);var q=p?ensureStages(Object.assign({},p)):{insStage:'未アポ',secStage:'未アポ'};var i=document.getElementById('fStageIns'),s=document.getElementById('fStageSec');if(i)i.value=q.insStage||'未アポ';if(s)s.value=q.secStage||'未アポ';};
+var prevCollect=window.collectForm;
+window.collectForm=function(){var d=prevCollect();d.insStage=norm(d.insStage);d.secStage=norm(d.secStage);d.stage=d.field==='証券'?d.secStage:d.insStage;d.status=overallStatus(d);return d;};
+var saving=false;var prevSave=window.saveData;
+window.saveData=function(p,cb){if(saving)return;if(p&&!p.id){p.id='P'+Date.now()+Math.floor(Math.random()*1000);var fid=document.getElementById('fId');if(fid&&!fid.value)fid.value=p.id;}saving=true;var btn=document.getElementById('saveBtn');var oldText=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='送信中…';}function done(r){saving=false;if(btn){btn.disabled=false;btn.textContent=oldText||'保存する';}if(cb)cb(r);}try{prevSave(p,done);}catch(e){done(null);}};
+if(window.prospects&&prospects.forEach)prospects.forEach(function(p){ensureStages(p);});
+if(typeof render==='function')render();
+})();
+</script>
+
+</html>
