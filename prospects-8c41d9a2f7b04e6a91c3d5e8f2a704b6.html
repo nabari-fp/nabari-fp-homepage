@@ -389,7 +389,7 @@ function refreshLatest(force){
   (function attempt(){
     tries++;
     api('list',null,function(r){
-      if(r&&r.ok){refreshing=false;setData(r.prospects,'更新しました '+timeStr());styleMsg();}
+      if(r&&r.ok){refreshing=false;setData(r.prospects,'更新しました '+new Date().toLocaleTimeString('ja-JP'));styleMsg();}
       else if(tries<2){setTimeout(attempt,2000);}
       else{refreshing=false;if(typeof msg==='function')msg('⚠️ 最新データの取得に失敗しました（前回のデータを表示中です）。通信を確認して、もう一度開き直してください');styleMsg();}
     });
