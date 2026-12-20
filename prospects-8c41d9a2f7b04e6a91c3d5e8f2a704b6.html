@@ -322,3 +322,43 @@ if(typeof render==='function')render();
 </script>
 
 </html>
+
+<script>
+/* 成約・見送りの集計（今月分・累計）を「成果・月次」の先頭に表示する。
+   状態の判定は既存の overallStatus（GASへ保存する status と同じ定義）を使う。
+   一時払いのANPは十分の一換算：ANP欄の値を使い、未入力なら金額÷10。
+   月払換算（目標進捗）は既存の monthlyPremium のまま変更しない。 */
+(function(){
+function n(v){var x=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(x)?x:0;}
+function anpOf(p){var a=n(p.anp);if(a)return a;if(p.payType==='一時払い')return Math.round((n(p.amount)||n(p.p))/10);return n(p.p)?Math.round(n(p.p)*12):0;}
+function monthKey(d){var s=String(d||'');return /^\d{4}-\d{2}/.test(s)?s.slice(0,7):'';}
+function sum(list){return list.reduce(function(t,p){t.count++;t.fee+=n(p.fee);t.anp+=anpOf(p);t.deposit+=n(p.deposit);return t;},{count:0,fee:0,anp:0,deposit:0});}
+function y(v){return Math.round(v).toLocaleString('ja-JP')+'円';}
+function cell(label,v){return '<div style="background:#FBFAF8;border:1px solid #E9E2D6;border-radius:12px;padding:8px 10px;min-width:0"><div style="font-size:12px;color:#003652;opacity:.72;line-height:1.4">'+label+'</div><div style="font-size:18px;font-weight:bold;color:#003652;white-space:nowrap">'+y(v)+'</div></div>';}
+function row(label,s,labels){return '<div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid #E9E2D6"><div style="font-weight:bold;color:#003652;font-size:14px">'+label+'<div style="font-size:12px;color:#003652;opacity:.72;font-weight:normal;margin-top:2px">'+s.count+'件</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:8px">'+cell(labels[0],s.fee)+cell(labels[1],s.anp)+cell(labels[2],s.deposit)+'</div></div>';}
+function block(title,monthLabel,month,total,labels){return '<section style="background:#F5F2ED;border:1px solid #E9E2D6;border-radius:16px;padding:14px 14px 4px;min-width:0"><h3 style="margin:0 0 4px;font-size:16px;color:#003652">'+title+'</h3>'+row(monthLabel,month,labels)+row('累計',total,labels)+'</section>';}
+function summaryHtml(){
+var now=new Date();
+var mk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+var monthLabel='今月（'+(now.getMonth()+1)+'月）';
+var list=window.prospects||[];
+function st(p){return typeof overallStatus==='function'?overallStatus(p):String(p.status||'');}
+var closed=list.filter(function(p){return st(p)==='成約';});
+var lost=list.filter(function(p){return st(p)==='見送り';});
+var closedMonth=closed.filter(function(p){return monthKey(p.closedDate)===mk;});
+var lostMonth=lost.filter(function(p){return monthKey(p.lastMoved||p.updated)===mk;});
+return '<div id="outcomeSummary" style="margin:0 0 18px"><h2 style="margin:0 0 10px">成約・見送りの集計</h2>'
++'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:12px">'
++block('成約（成立）',monthLabel,sum(closedMonth),sum(closed),['手数料','ANP','残高増加額（お預かり増加額）'])
++block('見送り（失った分）',monthLabel,sum(lostMonth),sum(lost),['失った手数料','失ったANP','失った残高（お預かり増加額）'])
++'</div><p style="font-size:12px;color:#003652;opacity:.72;margin:8px 2px 0;line-height:1.6">一時払いのANPは十分の一換算です（ANP欄の値を使い、未入力のときは金額÷10）。成約の今月分は成約日、見送りの今月分は最後に動いた日で数えます。累計は日付にかかわらず全件です。</p></div>';
+}
+var prev=window.renderStats;
+if(typeof prev==='function'&&!prev.__outcomeSummary){
+var wrapped=function(){prev.apply(this,arguments);var el=document.getElementById('stats');if(!el)return;var old=document.getElementById('outcomeSummary');if(old)old.remove();el.insertAdjacentHTML('afterbegin',summaryHtml());};
+wrapped.__outcomeSummary=true;
+window.renderStats=wrapped;
+}
+if(typeof window.renderStats==='function')window.renderStats();
+})();
+</script>
