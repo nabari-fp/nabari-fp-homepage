@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 <label>次にやること</label><input id="fNext" placeholder="例：提案書を送る、電話する">
 <label>提案商品・内容</label><input id="fProduct">
 <div class="row"><div><label>支払区分</label><select id="fPayType"><option value="">未設定</option><option>月払</option><option>年払</option><option>一時払い</option></select></div>
-<div><label>証券口座開設</label><select id="fAccount"><option value="">なし</option><option>する</option><option>した</option></select></div></div>
+<div><label>証券口座開設</label><select id="fAccount"><option value="">なし</option><option>する</option><option>した</option></select></div><div><label>口座開設日</label><input type="date" id="fAccountDate"></div></div>
 <div class="row"><div><label>保険料（月払・円）</label><input id="fP" type="number" inputmode="numeric"></div>
 <div><label>ANP（年換算保険料・円）</label><input id="fAnp" type="number" inputmode="numeric"></div></div>
 <div class="row"><div><label>金額（購入額など・円）</label><input id="fAmount" type="number" inputmode="numeric"></div>
@@ -80,7 +80,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
 function todayStr(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
-function msg(s){$('msg').textContent=s}
+function accountDateOf(p){return (p&&p.accountDate)||(p&&(p.lastMoved||p.lastAction||p.updated))||''}function msg(s){$('msg').textContent=s}
 function api(action,data,cb){
  var name='cb'+Date.now()+Math.floor(Math.random()*100000);
  var done=false;
@@ -166,7 +166,7 @@ function renderStats(){
  var feeSec=sum(closed.filter(function(p){return p.field==='証券'}),function(p){return p.fee});
  var h='<h2>🏆 今月の目標進捗</h2>';
  h+=goalHtml('保険料（月払）',sum(closed,function(p){return monthlyPremium(p)}),100000,'円',sum(pipe,function(p){return monthlyPremium(p)}));
- h+=goalHtml('証券口座開設',closed.filter(isAccount).length,3,'件',pipe.filter(isAccount).length);
+ h+=goalHtml('証券口座開設',prospects.filter(function(p){return p.account==='した'&&accountDateOf(p).slice(0,7)===month;}).length,3,'件',pipe.filter(function(p){return p.account==='する';}).length);
  h+=goalHtml('お預かり増加額',sum(closed,function(p){return p.deposit}),5000000,'円',sum(pipe,function(p){return p.deposit}));
  h+='<h3>今月の成約</h3><p>成約 '+closed.length+'件／見込み手数料合計 <b>'+yen(fee)+'</b><br>保険 '+yen(feeIns)+'／証券 '+yen(feeSec)+'</p>';
  var months={};
@@ -175,10 +175,10 @@ function renderStats(){
   if(!months[m])months[m]={count:0,fee:0,ins:0,sec:0,premium:0,accounts:0,deposit:0};
   var x=months[m];x.count++;x.fee+=Number(p.fee||0);x.premium+=monthlyPremium(p);x.deposit+=Number(p.deposit||0);
   if(p.field==='証券')x.sec+=Number(p.fee||0);else x.ins+=Number(p.fee||0);
-  if(isAccount(p))x.accounts++;
+  /* 口座開設は成約に含めず、下で口座開設日により数える */
  });
- h+='<h3>月別集計</h3>';
- var keys=Object.keys(months).sort().reverse();
+ prospects.forEach(function(p){if(p.account!=='した')return;var m=accountDateOf(p).slice(0,7);if(m.length!==7)return;if(!months[m])months[m]={count:0,fee:0,ins:0,sec:0,premium:0,accounts:0,deposit:0};months[m].accounts++;});h+='<h3>月別集計</h3>';
+ h+='<h3>月別集計</h3>';var keys=Object.keys(months).sort().reverse();
  if(!keys.length)h+='<p class="muted">成約の記録はまだありません。</p>';
  else{
   h+='<div style="overflow-x:auto"><table><tr><th>月</th><th>成約</th><th>手数料合計</th><th>保険</th><th>証券</th><th>保険料（月払）</th><th>口座開設</th><th>お預かり増加</th></tr>';
@@ -194,7 +194,7 @@ function showForm(p){
  $('fId').value=p.id||'';$('fName').value=p.name||'';$('fField').value=p.field||'保険';
  $('fStatus').value=p.status||'見込み';$('fTemp').value=p.temp||'';$('fDue').value=p.due||'';
  $('fNext').value=p.next||'';$('fProduct').value=p.product||'';$('fPayType').value=p.payType||'';
- $('fAccount').value=p.account||'';$('fP').value=p.p||'';$('fAnp').value=p.anp||'';
+ $('fAccount').value=p.account||'';$('fAccountDate').value=p.accountDate||(p.account==='した'?(p.lastMoved||p.lastAction||''):'' );$('fP').value=p.p||'';$('fAnp').value=p.anp||'';
  $('fAmount').value=p.amount||'';$('fDeposit').value=p.deposit||'';$('fFee').value=p.fee||'';
  $('fHousehold').value=p.householdId||'';$('fMemo').value=p.memo||'';
  $('deleteBtn').style.display=p.id?'inline-block':'none';
@@ -203,7 +203,7 @@ function showForm(p){
 }
 function editProspect(id){showForm(findProspect(id))}
 function collectForm(){
- return {id:$('fId').value,name:$('fName').value.trim(),field:$('fField').value,status:$('fStatus').value,temp:$('fTemp').value,due:$('fDue').value,next:$('fNext').value,product:$('fProduct').value,payType:$('fPayType').value,account:$('fAccount').value,p:$('fP').value,anp:$('fAnp').value,amount:$('fAmount').value,deposit:$('fDeposit').value,fee:$('fFee').value,householdId:$('fHousehold').value,memo:$('fMemo').value};
+ return {id:$('fId').value,name:$('fName').value.trim(),field:$('fField').value,status:$('fStatus').value,temp:$('fTemp').value,due:$('fDue').value,next:$('fNext').value,product:$('fProduct').value,payType:$('fPayType').value,account:$('fAccount').value,accountDate:$('fAccountDate').value,p:$('fP').value,anp:$('fAnp').value,amount:$('fAmount').value,deposit:$('fDeposit').value,fee:$('fFee').value,householdId:$('fHousehold').value,memo:$('fMemo').value};
 }
 function saveData(data,after){
  msg('保存しています…');
