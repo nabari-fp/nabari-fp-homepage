@@ -178,7 +178,7 @@ function renderStats(){
   /* 口座開設は成約に含めず、下で口座開設日により数える */
  });
  prospects.forEach(function(p){if(p.account!=='した')return;var m=accountDateOf(p).slice(0,7);if(m.length!==7)return;if(!months[m])months[m]={count:0,fee:0,ins:0,sec:0,premium:0,accounts:0,deposit:0};months[m].accounts++;});h+='<h3>月別集計</h3>';
- h+='<h3>月別集計</h3>';var keys=Object.keys(months).sort().reverse();
+ var keys=Object.keys(months).sort().reverse();
  if(!keys.length)h+='<p class="muted">成約の記録はまだありません。</p>';
  else{
   h+='<div style="overflow-x:auto"><table><tr><th>月</th><th>成約</th><th>手数料合計</th><th>保険</th><th>証券</th><th>保険料（月払）</th><th>口座開設</th><th>お預かり増加</th></tr>';
