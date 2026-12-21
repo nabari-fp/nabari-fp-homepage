@@ -403,3 +403,110 @@ setInterval(function(){if(document.visibilityState==='visible')refreshLatest(fal
 setTimeout(function(){var t=el?el.textContent||'':'';if(t.indexOf('前回')>=0||t.indexOf('読み込み中')>=0)refreshLatest(true);},15000);
 })();
 </script>
+
+<script>
+/* 見込み客一覧：コンパクト表示＋タップで詳細（データ・保存・集計・キャッシュは変更なし） */
+(function(){
+var openId=null,composing=false,pendingRender=false;
+var st=document.createElement('style');
+st.textContent='.p-item{border:1.5px solid #E9E2D6;background:#fff;border-radius:14px;margin:10px 0;overflow:hidden}'
++'.p-head{display:block;width:100%;box-sizing:border-box;text-align:left;border:none;border-radius:0;background:#FBFAF8;padding:14px 16px;cursor:pointer;font-family:inherit;color:#003652}'
++'.p-head:active{background:#F5F2ED}'
++'.p-item.open .p-head{background:#F5F2ED}'
++'.p-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
++'.p-name{font-size:20px;font-weight:bold;line-height:1.35}'
++'.p-item .badge{font-size:14px;padding:3px 12px;margin-right:0}'
++'.p-chev{margin-left:auto;font-size:15px;font-weight:bold;white-space:nowrap}'
++'.p-sub{font-size:16px;line-height:1.6;margin-top:6px;word-break:break-word}'
++'.p-sub b{font-size:17px}'
++'.p-over{font-weight:bold}'
++'.p-detail{display:none;border-top:1px solid #F5F2ED;padding:8px 16px 16px;font-size:16px;line-height:1.65;background:#fff}'
++'.p-item.open .p-detail{display:block}'
++'.p-row{display:grid;grid-template-columns:8.5em 1fr;gap:10px;padding:7px 0;border-bottom:1px dashed #E9E2D6}'
++'.p-k{font-weight:bold;opacity:.72}'
++'.p-v{word-break:break-word;white-space:pre-wrap}'
++'.p-detail label{font-size:16px;margin-top:14px}'
++'.p-detail select{font-size:17px}'
++'.p-actions{display:flex;gap:10px;margin-top:16px}'
++'.p-actions button{flex:1;padding:12px;font-size:16px}';
+document.head.appendChild(st);
+var listCard=$('listCard'),listEl=$('list');
+if(listCard&&listEl){var hint=document.createElement('p');hint.textContent='名前を押すと詳細が開きます。もう一度押すと閉じます。';hint.style.cssText='font-size:15px;margin:0 0 4px;opacity:.75';listCard.insertBefore(hint,listEl);}
+function row(k,v){return v?'<div class="p-row"><span class="p-k">'+k+'</span><span class="p-v">'+v+'</span></div>':'';}
+window.toggleProspect=function(id,btn){
+ var item=btn&&btn.closest?btn.closest('.p-item'):null;if(!item)return;
+ var willOpen=openId!==id;openId=willOpen?id:null;
+ var items=document.querySelectorAll('.p-item');
+ for(var i=0;i<items.length;i++){var it=items[i],on=willOpen&&it===item;it.classList.toggle('open',on);var h=it.querySelector('.p-head');if(h)h.setAttribute('aria-expanded',on?'true':'false');var c=it.querySelector('.p-chev');if(c)c.textContent=on?'閉じる \u25b2':'詳細 \u25bc';}
+};
+window.renderMain=function(){
+ var isStats=tab==='stats';
+ $('statsCard').style.display=isStats?'block':'none';
+ $('listCard').style.display=isStats?'none':'block';
+ if(isStats){renderStats();return;}
+ var list=prospects.filter(function(p){
+  if(tab==='insurance'&&!inField(p,'保険'))return false;
+  if(tab==='securities'&&!inField(p,'証券'))return false;
+  if(stageFilter&&stageFilter!=='すべて'&&relStages(p).indexOf(stageFilter)<0)return false;
+  return true;
+ }).sort(function(a,b){var aa=active(a)?0:1,bb=active(b)?0:1;if(aa!==bb)return aa-bb;return String(a.due||'9999').localeCompare(String(b.due||'9999'));});
+ if(!list.length){$('list').innerHTML='<p class="muted" style="font-size:16px">'+(stageFilter&&stageFilter!=='すべて'?'このステージの見込み客はいません。':'まだ登録がありません。「＋ 見込み客を追加」から登録できます。')+'</p>';return;}
+ var td=todayStr();
+ $('list').innerHTML=list.map(function(p){
+  ensureStages(p);
+  var fs=fieldsOf(p),sts=fs.map(function(f){return stageForField(p,f);});
+  var stageText=(fs.length>1&&sts[0]!==sts[1])?fs.map(function(f,i){return f+'：'+sts[i];}).join('／'):sts[0];
+  var money=[];
+  if(p.payType==='一時払い')money.push('一時払い保険料 <b>'+yen(p.amount||p.p)+'</b>');
+  else{if(p.p)money.push('保険料（月払）<b>'+yen(p.p)+'</b>');if(p.amount)money.push('金額 <b>'+yen(p.amount)+'</b>');}
+  var over=(p.due&&p.due<td&&active(p))?' <span class="p-over">⚠️期限切れ</span>':'';
+  var nextLine=(p.due?'期日 <b>'+esc(p.due)+'</b>'+over+'　':'')+'次：'+esc(p.next||'（未入力）');
+  var open=openId===p.id;
+  var rows='';
+  rows+=row('提案内容',p.product?esc(p.product):'');
+  if(p.payType==='一時払い'){rows+=row('一時払い保険料',yen(p.amount||p.p));rows+=row('月払換算',yen(monthlyPremium(p)));}
+  else if(p.p)rows+=row('保険料（月払）',yen(p.p));
+  if(p.amount&&p.payType!=='一時払い')rows+=row('金額',yen(p.amount));
+  rows+=row('見込み手数料',p.fee?yen(p.fee):'');
+  rows+=row('ANP',p.anp?yen(p.anp):'');
+  rows+=row('お預かり増加額',p.deposit?yen(p.deposit):'');
+  if(p.account){var ad=(typeof accountDateOf==='function')?accountDateOf(p):'';rows+=row('口座開設',esc(p.account)+(ad?'（'+esc(ad)+'）':''));}
+  rows+=row('温度感',p.temp?esc(p.temp):'');
+  rows+=row('初動',esc(p.firstAction||'保険の定期確認'));
+  rows+=row('状態',esc(overallStatus(p)));
+  rows+=row('最後に動いた日',esc(p.lastMoved||p.updated||'—'));
+  rows+=row('アポ確定日',p.apptDate?esc(p.apptDate):'');
+  rows+=row('面談日',p.meetingDate?esc(p.meetingDate):'');
+  rows+=row('成約日',p.closedDate?esc(p.closedDate):'');
+  rows+=row('メモ',p.memo?esc(p.memo):'');
+  var selects=fs.map(function(f){return stageSelect(p,f);}).join('');
+  return '<div class="p-item'+(open?' open':'')+'">'
+   +'<button type="button" class="p-head" aria-expanded="'+(open?'true':'false')+'" onclick="toggleProspect(\''+p.id+'\',this)">'
+   +'<span class="p-top"><span class="p-name">'+esc(p.name)+'</span>'
+   +'<span class="badge">'+esc(p.field)+'</span>'
+   +'<span class="badge stage-badge">'+esc(stageText)+'</span>'
+   +'<span class="p-chev">'+(open?'閉じる \u25b2':'詳細 \u25bc')+'</span></span>'
+   +(money.length?'<span class="p-sub" style="display:block">'+money.join('　')+'</span>':'')
+   +'<span class="p-sub" style="display:block">'+nextLine+'</span>'
+   +'</button>'
+   +'<div class="p-detail">'+rows+selects
+   +'<div class="p-actions"><button type="button" onclick="editProspect(\''+p.id+'\')">編集</button>'
+   +'<button type="button" onclick="deleteProspect(\''+p.id+'\')">削除</button></div>'
+   +'</div></div>';
+ }).join('');
+};
+/* 日本語入力中・フォーム入力中は再描画を後回しにして、入力が消えないようにする */
+function isEditing(){
+ if(composing)return true;
+ var a=document.activeElement,fc=$('formCard');
+ return !!(a&&fc&&fc.style.display!=='none'&&fc.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='hidden');
+}
+var prevRender=window.render;
+window.render=function(){if(isEditing()){pendingRender=true;return;}prevRender.apply(this,arguments);};
+function flushRender(){setTimeout(function(){if(pendingRender&&!isEditing()){pendingRender=false;window.render();}},0);}
+document.addEventListener('compositionstart',function(){composing=true;},true);
+document.addEventListener('compositionend',function(){composing=false;flushRender();},true);
+document.addEventListener('focusout',flushRender,true);
+render();
+})();
+</script>
