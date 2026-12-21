@@ -479,7 +479,7 @@ window.renderMain=function(){
   rows+=row('面談日',p.meetingDate?esc(p.meetingDate):'');
   rows+=row('成約日',p.closedDate?esc(p.closedDate):'');
   rows+=row('メモ',p.memo?esc(p.memo):'');
-  var selects=fs.map(function(f){return stageSelect(p,f);}).join('');
+  var selects=fs.map(function(f){return '<label>'+f+'ステージ<select class="stageSelect" onchange="setStageField(\''+p.id+'\',\''+f+'\',this.value)">'+FIVE.map(function(s){return '<option'+(s===stageForField(p,f)?' selected':'')+'>'+s+'</option>';}).join('')+'</select></label>';}).join('');
   return '<div class="p-item'+(open?' open':'')+'">'
    +'<button type="button" class="p-head" aria-expanded="'+(open?'true':'false')+'" onclick="toggleProspect(\''+p.id+'\',this)">'
    +'<span class="p-top"><span class="p-name">'+esc(p.name)+'</span>'
