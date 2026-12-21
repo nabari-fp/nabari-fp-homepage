@@ -450,11 +450,11 @@ window.renderMain=function(){
   if(stageFilter&&stageFilter!=='すべて'&&relStages(p).indexOf(stageFilter)<0)return false;
   return true;
  }).sort(function(a,b){var aa=active(a)?0:1,bb=active(b)?0:1;if(aa!==bb)return aa-bb;return String(a.due||'9999').localeCompare(String(b.due||'9999'));});
- if(!list.length){$('list').innerHTML='<p class="muted" style="font-size:16px">'+(stageFilter&&stageFilter!=='すべて'?'このステージの見込み客はいません。':'まだ登録がありません。「＋ 見込み客を追加」から登録できます。')+'</p>';return;}
+ if(typeof renderProgress==='function')renderProgress();if(!list.length){$('list').innerHTML='<p class="muted" style="font-size:16px">'+(stageFilter&&stageFilter!=='すべて'?'このステージの見込み客はいません。':'まだ登録がありません。「＋ 見込み客を追加」から登録できます。')+'</p>';return;}
  var td=todayStr();
  $('list').innerHTML=list.map(function(p){
   ensureStages(p);
-  var fs=fieldsOf(p),sts=fs.map(function(f){return stageForField(p,f);});
+  var fs=(p.field==='両方'?['保険','証券']:[p.field]),sts=fs.map(function(f){return stageForField(p,f);});
   var stageText=(fs.length>1&&sts[0]!==sts[1])?fs.map(function(f,i){return f+'：'+sts[i];}).join('／'):sts[0];
   var money=[];
   if(p.payType==='一時払い')money.push('一時払い保険料 <b>'+yen(p.amount||p.p)+'</b>');
@@ -479,7 +479,7 @@ window.renderMain=function(){
   rows+=row('面談日',p.meetingDate?esc(p.meetingDate):'');
   rows+=row('成約日',p.closedDate?esc(p.closedDate):'');
   rows+=row('メモ',p.memo?esc(p.memo):'');
-  var selects=fs.map(function(f){return '<label>'+f+'ステージ<select class="stageSelect" onchange="setStageField(\''+p.id+'\',\''+f+'\',this.value)">'+FIVE.map(function(s){return '<option'+(s===stageForField(p,f)?' selected':'')+'>'+s+'</option>';}).join('')+'</select></label>';}).join('');
+  var selects=fs.map(function(f){return '<label>'+f+'ステージ<select class="stageSelect" onchange="setStageField(\''+p.id+'\',\''+f+'\',this.value)">'+['未アポ','アポ済','提案済','成約','見送り'].map(function(s){return '<option'+(s===stageForField(p,f)?' selected':'')+'>'+s+'</option>';}).join('')+'</select></label>';}).join('');
   return '<div class="p-item'+(open?' open':'')+'">'
    +'<button type="button" class="p-head" aria-expanded="'+(open?'true':'false')+'" onclick="toggleProspect(\''+p.id+'\',this)">'
    +'<span class="p-top"><span class="p-name">'+esc(p.name)+'</span>'
