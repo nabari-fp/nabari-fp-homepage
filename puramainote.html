@@ -201,18 +201,18 @@ return d.care+d.reform+d.car+d.funeral;
 
 function calc(){
 var people=peopleCount;
-var retire=clamp(Math.round(num("ageRetire"))||60,40,90);
-var life=clamp(Math.round(num("ageLife"))||95,60,110);
-if(life<=retire)life=retire+1;
+var retire=clamp(Math.round(num("ageRetire")),0,90);
+var life=clamp(Math.round(num("ageLife")),0,110);
+if(life<retire)life=retire;
 var assets=Math.max(0,num("assetsNow"));
 var salary=Math.max(0,num("incSalary"));
 var wifeSalary=Math.max(0,num("incWifeSalary"));
 
 /* 公的年金：基礎年金 月6.8万円×人数 ＋ 厚生年金 年収×0.55%×加入年数÷12（65歳から） */
 var joinYears=Math.max(0,retire-22);
-var pensionMonthly=6.8*people
+var pensionMonthly=(retire>0&&life>0)?6.8*people
 +salary*0.0055*joinYears/12
-+(people===2&&wifeWorking?wifeSalary*0.0055*joinYears/12:0);
++(people===2&&wifeWorking?wifeSalary*0.0055*joinYears/12:0):0;
 var pensionStart=Math.max(65,retire);
 var pensionTotal=pensionMonthly*12*Math.max(0,life-pensionStart);
 
@@ -223,7 +223,7 @@ var idecoAge=clamp(70,retire,life);
 var livingMonthly=Math.max(0,num("expLivingAmt"));
 var livingTotal=livingMonthly*12*(life-retire);
 var otherTotal=Math.max(0,num("expOtherAmt"));
-var otherAnnual=otherTotal/(life-retire);
+var otherAnnual=life>retire?otherTotal/(life-retire):0;
 
 var taxTotal=0,balance=assets+retireLump,minBalance=Infinity;
 for(var a=retire;a<=life;a++){
